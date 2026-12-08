@@ -59,7 +59,7 @@ button:disabled{opacity:.4;cursor:not-allowed}button.pri{background:linear-gradi
 .menu button.on{background:#323940;border-color:var(--edge)}
 .menu svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .menu .badge{position:absolute;top:4px;right:10px;background:var(--or);color:#fff;border-radius:9px;font-size:11px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
-@media(max-width:760px){#alerts{top:104px}.menu{top:auto;left:0;right:0;width:auto;height:66px;flex-direction:row;justify-content:space-around;padding:2px 4px;border-right:0;border-top:2px solid var(--edge)}.menu button{flex:1;height:60px;font-size:11px}}
+@media(max-width:760px){#alerts{top:104px}.menu{top:auto;left:0;right:0;width:auto;height:66px;flex-direction:row;justify-content:space-around;padding:2px 4px;border-right:0;border-top:2px solid var(--edge)}.menu{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.menu button{flex:0 0 66px;height:60px;font-size:11px;white-space:nowrap;overflow:hidden}}
 </style>
 <div id="alerts" aria-live="polite"></div>
 <nav class="menu" aria-label="Hauptmenü">
@@ -68,6 +68,7 @@ button:disabled{opacity:.4;cursor:not-allowed}button.pri{background:linear-gradi
   <button data-a="tab" data-v="dec"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/></svg>Entscheid.</button>
   <button data-a="tab" data-v="orders"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Aufträge<span class="badge" id="bNew" hidden></span></button>
   <button data-a="tab" data-v="units"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><ellipse cx="12" cy="12" rx="5" ry="3"/><path d="M3 21h18"/></svg>Fahrzeuge</button>
+  <button data-a="tab" data-v="trade"><svg viewBox="0 0 24 24"><path d="M3 9h13l-3-3M21 15H8l3 3"/></svg>Handel</button>
   <button data-a="tab" data-v="plants"><svg viewBox="0 0 24 24"><path d="M2 16V9h9v7M11 11h5l4 3v2"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Werke</button>
   <button data-a="tab" data-v="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 1-1 1.7M12 17h.01"/></svg>Hilfe</button>
 </nav>
@@ -147,59 +148,102 @@ const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),u0=x-xi,v0=y-yi,s=t=>t*
 const fbm=(x,y)=>vn(x,y)*.6+vn(x*2.1+7,y*2.1)*.3+vn(x*4.3,y*4.3+3)*.1;
 
 // ===== Welt =====
-const MW=1200,MH=800,KM=.045;
-const TOWNS=[['Waldstadt',560,400,38],['Eichenau',300,250,12],['Bergheim',520,160,15],['Lindenfeld',840,220,18],['Rosental',780,630,22],['Steinbach',1000,420,14],['Mühlbach',250,520,10],['Kirchheim',450,660,9],['Neufeld',1070,150,11],['Oberried',120,330,7],['Hafenstedt',1060,670,25],['Birkenhain',380,410,8],['Sonnenhang',830,420,13]].map(([n,x,y,p])=>({n,x,y,p}));
+const MW=2000,MH=1300,KM=.045,OX=400,OY=250;
+const TOWNS=[['Waldstadt',560,400,38],['Eichenau',300,250,12],['Bergheim',520,160,15],['Lindenfeld',840,220,18],['Rosental',780,630,22],['Steinbach',1000,420,14],['Mühlbach',250,520,10],['Kirchheim',450,660,9],['Neufeld',1070,150,11],['Oberried',120,330,7],['Hafenstedt',1060,670,25],['Birkenhain',380,410,8],['Sonnenhang',830,420,13]].map(([n,x,y,p])=>({n,x:x+OX,y:y+OY,p})).concat([['Hochstetten',700,120,16],['Nordheim',1320,110,12],['Burgdorf',1760,200,20],['Ostend',1800,560,15],['Marienthal',1700,800,24],['Schwarzach',1860,1080,9],['Südstadt',1180,1170,28],['Wiesental',1560,1170,11],['Talbach',620,1160,14],['Felsberg',330,1080,8],['Westerholt',200,940,12],['Altheim',160,520,17]].map(([n,x,y,p])=>({n,x,y,p})));
 const NT=TOWNS.length;
-const CO=[{n:'Waldauer Transportbeton',s:'Wir',c:'#e8742a',town:0},{n:'MixTec Nord',s:'MixTec',c:'#3f7fd0',town:3},{n:'Betonwerke Süd',s:'BW Süd',c:'#3fa463',town:4}];
-const RIVER=[[690,-10],[672,150],[705,320],[650,470],[702,610],[640,810]];
+const CO=[{n:'Waldauer Transportbeton',s:'Wir',c:'#e8742a',town:0},{n:'MixTec Nord',s:'MixTec',c:'#3f7fd0',town:3},{n:'Betonwerke Süd',s:'BW Süd',c:'#3fa463',town:4},{n:'Nordbeton Burgdorf',s:'Nordbeton',c:'#8a5cc2',town:15},{n:'Südmix Beton',s:'Südmix',c:'#c94f7c',town:19}];
+const NC=CO.length,AIs=()=>CO.map((_,i)=>i).filter(i=>i&&S.cos[i].st==='act');
+const coAlive=c=>c===0||S.cos[c].st!=='gone';
+const RIVER=[[1112,-10],[1090,240],[1072,400],[1105,570],[1050,720],[1102,860],[1040,1060],[1000,1310]];
+const LAKES=[[570,920,60,32,.3],[1380,530,34,20,-.4],[1910,1220,55,28,.2],[110,1200,42,24,-.3],[1930,700,30,18,.5]];
 // Straßennetz: Knoten = Orte + Anschlussstellen; Straßen als geglättete Linienzüge
-const JN=[['aW','Kreisgrenze West',-30,566],['aE','Kreisgrenze Ost',1230,630],['asM','AS Mühlbach',265,578],['asS','AS Waldstadt-Süd',525,566],['asR','AS Rosental',792,576],['asH','AS Hafenstedt',1035,614],
- ['jW','Kreuz Waldstadt-West',470,403],['jE','Kreuz Waldstadt-Ost',645,403],['jN','Abzweig Nord',600,342],['jB','Kreuz Waldstadt-Nord',548,346]];
-const VIL=[['d1','Hohenfeld',430,300],['d2','Moosbach',190,462],['d3','Tannau',620,520],['d4','Ried',905,332],['d5','Weidenau',950,522],['d6','Brunnhof',360,560],['d7','Steinhaus',760,282],['d8','Erlenbach',1120,330],['d9','Grünwald',575,708],['d10','Auenheim',900,700],['d11','Kalkofen',420,100],['d12','Lichtenau',1150,522]];
+const JN=[['aW','Kreisgrenze West',-30,855],['aE','Kreisgrenze Ost',2030,905],['aN','Kreisgrenze Nord',1530,-30],['aS','Kreisgrenze Süd',1600,1330],['asWh','AS Westerholt',240,848],['asMt','AS Marienthal',1720,890],['kMt','Autobahnkreuz Marienthal',1600,880],['asNh','AS Nordheim',1450,160],['asOs','AS Ostend',1610,560],['asWi','AS Wiesental',1590,1080],['asM','AS Mühlbach',665,828],['asS','AS Waldstadt-Süd',925,816],['asR','AS Rosental',1192,826],['asH','AS Hafenstedt',1435,864],
+ ['jW','Kreuz Waldstadt-West',870,653],['jE','Kreuz Waldstadt-Ost',1045,653],['jN','Abzweig Nord',1000,592],['jB','Kreuz Waldstadt-Nord',948,596]];
+const VIL=[['d1','Hohenfeld',830,550],['d2','Moosbach',590,712],['d3','Tannau',1020,770],['d4','Ried',1305,582],['d5','Weidenau',1350,772],['d6','Brunnhof',760,810],['d7','Steinhaus',1160,532],['d8','Erlenbach',1520,580],['d9','Grünwald',975,958],['d10','Auenheim',1300,950],['d11','Kalkofen',820,350],['d12','Lichtenau',1550,772],['d13','Lindach',420,300],['d14','Rotenberg',1000,180],['d15','Hirschau',1660,330],['d16','Seeheim',1880,380],['d17','Bachhausen',1760,1000],['d18','Sandhof',900,1200],['d19','Mooshausen',420,960],['d20','Kreuzberg',300,700]];
+const rivDist=(x,y)=>{let m=1e9;for(let j=1;j<RIVER.length;j++){const[a,b]=RIVER[j-1],[c,d]=RIVER[j],dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));m=Math.min(m,Math.hypot(x-a-dx*t,y-b-dy*t))}return m};
+const okPos=(x,y,rd)=>x>60&&y>60&&x<MW-60&&y<MH-60&&rivDist(x,y)>rd&&!LAKES.some(([a,b,rx,ry])=>((x-a)/(rx+35))**2+((y-b)/(ry+35))**2<1);
+const segI=(p1,p2,p3,p4)=>{const d=(p2[0]-p1[0])*(p4[1]-p3[1])-(p2[1]-p1[1])*(p4[0]-p3[0]);if(!d)return false;const u=((p3[0]-p1[0])*(p4[1]-p3[1])-(p3[1]-p1[1])*(p4[0]-p3[0]))/d,v=((p3[0]-p1[0])*(p2[1]-p1[1])-(p3[1]-p1[1])*(p2[0]-p1[0]))/d;return u>=0&&u<=1&&v>=0&&v<=1};
+// Städte und Dörfer unregelmäßig verschieben (fest ausgewürfelt)
+const JIT=[];TOWNS.forEach((t,i)=>{t.jx=0;t.jy=0;JIT.push([t.x,t.y,0,0,i]);const nx=t.x+(hh(i,901)-.5)*100,ny=t.y+(hh(i,902)-.5)*100;if(okPos(nx,ny,70)){t.jx=Math.round(nx)-t.x;t.jy=Math.round(ny)-t.y;JIT[i][2]=t.jx;JIT[i][3]=t.jy;t.x+=t.jx;t.y+=t.jy}});
+VIL.forEach((v,i)=>{const nx=v[2]+(hh(i,903)-.5)*80,ny=v[3]+(hh(i,904)-.5)*80;if(okPos(nx,ny,50)){JIT.push([v[2],v[3],Math.round(nx)-v[2],Math.round(ny)-v[3]]);v[2]=Math.round(nx);v[3]=Math.round(ny)}});
+const jitAdj=w=>{let dx=0,dy=0;for(const[ox,oy,jx,jy]of JIT){if(!jx&&!jy)continue;const f=Math.max(0,1-Math.hypot(w[0]-ox,w[1]-oy)/140);dx+=jx*f;dy+=jy*f}return[w[0]+dx,w[1]+dy]};
+{const PRE=['Ober','Unter','Alt','Neu','Hohen','Klein','Groß','Wald','Berg','Lin','Eichen','Birk','Rot','Grün','Hasel','Bach','Wies','Sonn','Mühl','Kirch','Stein','Erlen','Buch','Tann','Hag','Lang','Fisch','Schön'],SUF=['dorf','hausen','feld','bach','heim','au','tal','rode','weiler','hof','stetten','ingen','berg','brunn','loh','wang'];
+ const SRCP=[[1135,775],[605,845],[1405,342],[845,342],[1490,735],[250,430],[1300,1250],[1880,140]],used=new Set([...TOWNS.map(t=>t.n),...VIL.map(v=>v[1])]);let k=0;
+ for(let tr=0;tr<900&&k<26;tr++){const x=70+hh(tr,77)*(MW-140),y=70+hh(77,tr+1)*(MH-140);if(!okPos(x,y,55))continue;
+   const pts=[...TOWNS.map(t=>[t.x,t.y]),...VIL.map(v=>[v[2],v[3]]),...JN.map(j=>[j[2],j[3]]),...SRCP];if(pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<100))continue;
+   let n='';for(let q=0;q<12;q++){const c=PRE[Math.floor(hh(tr,q+11)*PRE.length)]+SUF[Math.floor(hh(q+5,tr)*SUF.length)];if(!used.has(c)){n=c;break}}if(!n)continue;used.add(n);VIL.push(['r'+k,n,Math.round(x),Math.round(y)]);k++}}
 const NODES=TOWNS.map(t=>({n:t.n,x:t.x,y:t.y,p:t.p})).concat(JN.map(([k,n,x,y])=>({k,n,x,y,p:0,j:1})),VIL.map(([k,n,x,y])=>({k,n,x,y,p:1.5,j:1,v:1})));
 const NN=NODES.length,NK=k=>typeof k==='number'?k:NODES.findIndex(q=>q.k===k);
 const ROADS=[
- ['A 76','A',['aW',[140,571],'asM',[400,576],'asS',[630,566],[686,566],[740,570],'asR',[910,594],'asH',[1130,624],'aE']],
- ['B 412','B',[9,[210,287],1,[410,198],2,[610,168],[676,170],[740,186],3,[950,182],8]],
- ['B 433','B',[11,'jW',0,'jE',[674,405],[740,414],12,[915,424],5]],
- ['B 433 Umgehung','B',['jW',[505,362],'jB','jN',[636,366],'jE']],
- ['B 296','B',[2,[546,272],'jB',0,[550,482],'asS',[492,612],7]],
- ['B 465','B',[3,[836,320],12,[816,500],'asR',4]],
- ['L 1180','L',[1,[334,330],11,[310,468],6,[258,548],'asM']],
- ['L 1135','L',[9,[168,430],'d2',6,[330,622],7]],
- ['L 1197','L',[7,'d9',[674,700],[728,672],4,'d10',10]],
- ['L 1210','L',[5,[1030,540],'asH',10]],
- ['L 1162','L',[8,[1042,290],5]],
- ['L 1240','L',[11,'d6',[430,640],7]],
- ['K 112','K',[9,[245,372],11]],
- ['K 131','K',[3,[880,290],'d4',[960,370],5]],
- ['K 125','K',[11,[440,516],'asS']],
- ['K 140','K',['jN',[588,262],[548,214],2]],
- ['K 105','K',[1,[372,286],'d1',[452,352],'jW']],
- ['K 118','K',['d1',[400,355],11]],
- ['K 120','K',['d11',[470,128],2]],
- ['K 121','K',['d11',[352,160],1]],
- ['K 133','K',[0,[598,462],'d3',[560,560],'asS']],
- ['K 135','K',['d3',[612,630],'d9']],
- ['K 150','K',[3,[790,250],'d7',[772,350],12]],
- ['K 160','K',['d4',[870,380],12]],
- ['K 165','K',[12,[900,470],'d5',[1000,600],10]],
- ['K 166','K',['d5',[985,470],5]],
- ['K 171','K',[8,[1100,240],'d8',[1140,430],'d12',[1110,600],10]],
- ['K 172','K',['d8',[1060,380],5]],
- ['K 180','K',['d10',[840,660],4]],
- ['G','G',['d2',[150,520],[170,600],'asM']],
- ['G','G',['d6',[310,520],6]],
- ['G','G',['d12',[1090,480],5]],
- ['G','G',['d10',[960,640],'d5']],
- ['G','G',['d7',[792,236],3]],
- ['G','G',['d4',[930,260],3]]];
+ ['B 412','B',[9,[610,537],1,[810,448],2,[1010,418],[1076,420],[1140,436],3,[1350,432],8]],
+ ['B 433','B',[11,'jW',0,'jE',[1074,655],[1140,664],12,[1315,674],5]],
+ ['B 433 Umgehung','B',['jW',[905,612],'jB','jN',[1036,616],'jE']],
+ ['B 296','B',[2,[946,522],'jB',0,[950,732],'asS',[892,862],7]],
+ ['B 465','B',[3,[1236,570],12,[1216,750],'asR',4]],
+ ['L 1180','L',[1,[734,580],11,[710,718],6,[658,798],'asM']],
+ ['L 1135','L',[9,[568,680],'d2',6,[730,872],7]],
+ ['L 1197','L',[7,'d9',[1074,950],[1128,922],4,'d10',10]],
+ ['L 1210','L',[5,[1430,790],'asH',10]],
+ ['L 1162','L',[8,[1442,540],5]],
+ ['L 1240','L',[11,'d6',[830,890],7]],
+ ['K 112','K',[9,[645,622],11]],
+ ['K 131','K',[3,[1280,540],'d4',[1360,620],5]],
+ ['K 125','K',[11,[840,766],'asS']],
+ ['K 140','K',['jN',[988,512],[948,464],2]],
+ ['K 105','K',[1,[772,536],'d1',[852,602],'jW']],
+ ['K 118','K',['d1',[800,605],11]],
+ ['K 120','K',['d11',[870,378],2]],
+ ['K 121','K',['d11',[752,410],1]],
+ ['K 133','K',[0,[998,712],'d3',[960,810],'asS']],
+ ['K 135','K',['d3',[1012,880],'d9']],
+ ['K 150','K',[3,[1190,500],'d7',[1172,600],12]],
+ ['K 160','K',['d4',[1270,630],12]],
+ ['K 165','K',[12,[1300,720],'d5',[1400,850],10]],
+ ['K 166','K',['d5',[1385,720],5]],
+ ['K 171','K',[8,[1500,490],'d8',[1540,680],'d12',[1510,850],10]],
+ ['K 172','K',['d8',[1460,630],5]],
+ ['K 180','K',['d10',[1240,910],4]],
+ ['G','G',['d2','asM']],
+ ['G','G',['d6',[710,770],6]],
+ ['G','G',['d12',[1490,730],5]],
+ ['G','G',['d10',[1360,890],'d5']],
+ ['G','G',['d7',[1192,486],3]],
+ ['G','G',['d4',[1330,510],3]],
+ ['A 76','A',['aW',[100,852],'asWh',[400,832],[540,821],'asM',[800,826],'asS',[1030,816],[1086,816],[1140,820],'asR',[1310,844],'asH',[1520,872],'kMt','asMt',[1880,897],'aE']],
+ ['A 83','A',['aN',[1490,70],'asNh',[1520,300],'asOs',[1630,720],'kMt',[1590,980],'asWi','aS']],
+ ['B 412','B',[24,[340,560],9]],['B 412','B',[8,[1600,300],15]],
+ ['B 410','B',[13,[900,100],[1101,102],[1200,106],14,'asNh',[1600,190],15]],
+ ['B 296','B',[13,[800,260],2]],['B 296','B',[7,[960,1050],[1032,1110],[1100,1150],19]],
+ ['B 470','B',[15,[1800,380],16,[1760,690],17,'asMt']],
+ ['B 465','B',[4,[1190,1030],19]],
+ ['L 1101','L',[13,[680,300],1]],['L 1150','L',[14,[1290,300],3]],
+ ['L 1215','L',[16,'asOs',[1500,650],5]],['L 1230','L',[10,[1580,860],17]],
+ ['L 1255','L',[10,[1520,1050],20]],['L 1260','L',[20,'asWi']],['L 1270','L',[19,[1380,1180],20]],
+ ['L 1240','L',[7,[720,1050],21]],['L 1110','L',[23,'asWh']],['L 1112','L',[23,[420,860],6]],['L 1105','L',[24,[150,720],23]],
+ ['K 191','K',[18,[1720,1110],20]],['K 192','K',['asMt',[1730,950],'d17',[1810,1040],18]],
+ ['K 160','K',[21,[470,1130],22]],['K 161','K',[22,[260,1010],23]],['K 165','K',[21,'d18',[900,1050],7]],['K 163','K',[23,'d19',[560,1010],21]],
+ ['K 103','K',[24,'d13',13]],['K 141','K',[2,'d14',[880,150],13]],['K 175','K',[8,[1560,360],'d15',15]],['K 180','K',[15,[1870,280],'d16',16]],
+ ['K 102','K',[24,[380,650],'d2']],['K 104','K',[9,'d20','asWh']]];
+{const wpos=w=>Array.isArray(w)?jitAdj(w):[NODES[NK(w)].x,NODES[NK(w)].y],SG=new Map(),gk=(x,y)=>Math.floor(x/30)+','+Math.floor(y/30),add=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(let t=0;t<=l;t+=8){const x=a[0]+(b[0]-a[0])*t/l,y=a[1]+(b[1]-a[1])*t/l,k=gk(x,y);(SG.get(k)||SG.set(k,[]).get(k)).push([x,y])}};
+ for(const[,,wp]of ROADS){const P=wp.map(wpos);for(let k=1;k<P.length;k++)add(P[k-1],P[k])}
+ const clear=(A,B)=>{const l=Math.hypot(B[0]-A[0],B[1]-A[1]);for(let t=28;t<l-28;t+=8){const x=A[0]+(B[0]-A[0])*t/l,y=A[1]+(B[1]-A[1])*t/l;const cx0=Math.floor(x/30),cy0=Math.floor(y/30);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=SG.get((cx0+i)+','+(cy0+j));if(L&&L.some(p=>Math.hypot(p[0]-x,p[1]-y)<26))return false}if(NODES.some(N=>Math.hypot(N.x-x,N.y-y)<24))return false}return true};
+ let kn=301;for(const v of VIL){if(v[0][0]!=='r')continue;const vi=NK(v[0]),V=NODES[vi],want=hh(vi,5)<.5?2:1;
+  const c=NODES.map((N,i)=>[i,Math.hypot(N.x-V.x,N.y-V.y)]).filter(([i])=>{const N=NODES[i];return i!==vi&&N.x>0&&N.x<MW&&N.y>0&&N.y<MH&&!(N.k&&/^(as|a[NSWE]$|k[A-Z])/.test(N.k))}).sort((a,b)=>a[1]-b[1]);
+  const made=[];for(const[i,d]of c){if(made.length>=want||d>280)break;const N=NODES[i];if(RIVER.some((r,j)=>j&&segI([V.x,V.y],[N.x,N.y],RIVER[j-1],r)))continue;
+    if(made.some(m=>{const a1=Math.atan2(m[1]-V.y,m[0]-V.x),a2=Math.atan2(N.y-V.y,N.x-V.x);let da=Math.abs(a1-a2);if(da>Math.PI)da=2*Math.PI-da;return da<1.3}))continue;
+    if(!clear([V.x,V.y],[N.x,N.y]))continue;
+    const mx=(V.x+N.x)/2+(hh(vi,i)-.5)*d*.12,my=(V.y+N.y)/2+(hh(i,vi)-.5)*d*.12,K=d>140;ROADS.push([K?'K '+(kn++):'G',K?'K':'G',[v[0],[mx,my],N.k||i],1]);add([V.x,V.y],[mx,my]);add([mx,my],[N.x,N.y]);made.push([N.x,N.y])}
+  if(!made.length){const[i]=c.find(([i])=>!RIVER.some((r,j)=>j&&segI([V.x,V.y],[NODES[i].x,NODES[i].y],RIVER[j-1],r)))||c[0];const N=NODES[i];ROADS.push(['G','G',[v[0],N.k||i],1])}}
+ const comp=()=>{const par=NODES.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),u=(a,b)=>{par[f(a)]=f(b)};for(const[,,wp]of ROADS){const ns=wp.filter(w=>!Array.isArray(w)).map(NK);for(let k=1;k<ns.length;k++)u(ns[k-1],ns[k])}return f};
+ for(let pass=0;pass<30;pass++){const f=comp(),root=f(0),iso=VIL.filter(v=>v[0][0]==='r'&&f(NK(v[0]))!==root);if(!iso.length)break;const v=iso[0],vi=NK(v[0]),V=NODES[vi];
+   const c=NODES.map((N,i)=>[i,Math.hypot(N.x-V.x,N.y-V.y)]).filter(([i])=>{const N=NODES[i];return f(i)===root&&N.x>0&&N.x<MW&&N.y>0&&N.y<MH&&!(N.k&&/^(as|a[NSWE]$|k[A-Z])/.test(N.k))&&!RIVER.some((r,j)=>j&&segI([V.x,V.y],[N.x,N.y],RIVER[j-1],r))}).sort((a,b)=>a[1]-b[1]);
+   const pk=c.find(([i])=>clear([V.x,V.y],[NODES[i].x,NODES[i].y]))||c[0];if(!pk)break;const N=NODES[pk[0]];ROADS.push([pk[1]>140?'K '+(kn++):'G',pk[1]>140?'K':'G',[v[0],N.k||pk[0]],1]);add([V.x,V.y],[N.x,N.y])}}
 const EDGES=[];const ADJ=NODES.map(()=>[]);
-for(const[nm,ty,wp]of ROADS){const P=wp.map(w=>Array.isArray(w)?w:[NODES[NK(w)].x,NODES[NK(w)].y]),isN=wp.map(w=>!Array.isArray(w)),SP=[],idx=[],SUB=ty==='A'?8:6;
+for(const[nm,ty,wp,gen]of ROADS){const P=wp.map(w=>Array.isArray(w)?(gen?w:jitAdj(w)):[NODES[NK(w)].x,NODES[NK(w)].y]),isN=wp.map(w=>!Array.isArray(w)),SP=[],idx=[],SUB=ty==='A'?8:6;
   for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];if(isN[i])idx.push([SP.length,i]);
     for(let s=0;s<SUB;s++){const t=s/SUB,t2=t*t,t3=t2*t,f=c=>.5*(2*p1[c]+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t2+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t3);SP.push([f(0),f(1)])}}
   SP.push(P[P.length-1]);idx.push([SP.length-1,P.length-1]);
-  if(ty==='L'||ty==='K'||ty==='G'){const am=ty==='L'?3.5:ty==='K'?5:6,fix=new Set(idx.map(q=>q[0]));for(let k=1;k<SP.length-1;k++){if(fix.has(k))continue;const dx=SP[k+1][0]-SP[k-1][0],dy=SP[k+1][1]-SP[k-1][1],n=Math.hypot(dx,dy)||1,w=(vn(SP[k][0]/35,SP[k][1]/35)-.5)*2*am;SP[k]=[SP[k][0]-dy/n*w,SP[k][1]+dx/n*w]}}
+  if(ty==='L'||ty==='K'||ty==='G'){const am=ty==='L'?3:ty==='K'?3.5:3.5,fix=new Set(idx.map(q=>q[0]));for(let k=1;k<SP.length-1;k++){if(fix.has(k))continue;const dx=SP[k+1][0]-SP[k-1][0],dy=SP[k+1][1]-SP[k-1][1],n=Math.hypot(dx,dy)||1,w=(vn(SP[k][0]/35,SP[k][1]/35)-.5)*2*am;SP[k]=[SP[k][0]-dy/n*w,SP[k][1]+dx/n*w]}}
   for(let q=1;q<idx.length;q++){const[s0,i0]=idx[q-1],[s1,i1]=idx[q],pts=SP.slice(s0,s1+1);let L=0;for(let k=1;k<pts.length;k++)L+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
     const ed={a:NK(wp[i0]),b:NK(wp[i1]),pts,L,ty,nm};EDGES.push(ed);ADJ[ed.a].push(ed);ADJ[ed.b].push(ed)}}
 const TBLOB=TOWNS.map((t,i)=>{const r=9+t.p*1.05;return{r,pts:Array.from({length:18},(_,k)=>{const a=k/18*6.283,rr=r*(.78+.45*vn(i*3+Math.cos(a)*1.3,Math.sin(a)*1.3));return[t.x+Math.cos(a)*rr,t.y+Math.sin(a)*rr]}),ang:hh(i,7)*1.2}});
@@ -270,7 +314,7 @@ const FOCUS=[
  {id:'fleet',n:'Flottenausbau',d:'Ein Fahrmischer gratis',days:1.5,x:1.33,y:1,req:['start']},
  {id:'kost',n:'Kostenführerschaft',d:'Materialkosten −8 %',days:1.5,x:2.67,y:1,req:['start'],ex:'prem'},
  {id:'prem',n:'Premiumanbieter',d:'Preise +6 %',days:1.5,x:4,y:1,req:['start'],ex:'kost'},
- {id:'praes',n:'Regionale Präsenz',d:'Werbekampagnen halb so teuer',days:1.5,x:0,y:2,req:['qual']},
+ {id:'praes',n:'Regionale Präsenz',d:'Marketing kostet halb so viel Einfluss',days:1.5,x:0,y:2,req:['qual']},
  {id:'exp',n:'Expansion',d:'Satellitenwerke dürfen gebaut werden',days:2,x:1.33,y:2,req:['fleet']},
  {id:'inno',n:'Innovationsabteilung',d:'Dritter Entwicklungsplatz',days:2,x:3.33,y:2,req:['kost|prem']},
  {id:'hub',n:'Logistikdrehkreuz',d:'Mischanlagen-Effizienz +15 %',days:2,x:1.33,y:3,req:['exp']},
@@ -293,8 +337,9 @@ const TRAITS={route:{n:'Ortskundig',d:'Fahrzeiten −8 %'},wrench:{n:'Schrauber'
 const CMDN=['Horst Meier','Birgit Lange','Ömer Yilmaz','Frank Böhm','Jana Krause','Rüdiger Wolf','Monika Seidel','Piotr Nowak','Stefan Hahn','Claudia Ernst','Detlef Kühn','Aylin Demir'];
 const LV=['Neuling','Routiniert','Erfahren','Profi'];
 const SURN=['Meier','Lange','Yilmaz','Böhm','Krause','Wolf','Seidel','Nowak','Hahn','Ernst','Kühn','Demir','Becker','Schulte','Kowalski','Brandt','Vogel','Arslan','Fuchs','Lorenz'];
-const SRC0=[{id:'k1',ty:'agg',n:'Kieswerk Flussaue',x:735,y:525,own:-1,price:260000,cap:900},{id:'k2',ty:'agg',n:'Sandgrube Mühlbach',x:205,y:595,own:-1,price:190000,cap:600},{id:'k3',ty:'agg',n:'Kieswerk Neufeld',x:1005,y:92,own:1,price:260000,cap:900},
- {id:'z1',ty:'cem',n:'Zementwerk Bergheim',x:445,y:92,own:-1,price:1200000,cap:400},{id:'z2',ty:'cem',n:'Zementwerk Steinbach',x:1090,y:485,own:2,price:1200000,cap:400}];
+const SRC0=[{id:'k1',ty:'agg',n:'Kieswerk Flussaue',x:1135,y:775,own:-1,price:260000,cap:900},{id:'k2',ty:'agg',n:'Sandgrube Mühlbach',x:605,y:845,own:-1,price:190000,cap:600},{id:'k3',ty:'agg',n:'Kieswerk Neufeld',x:1405,y:342,own:1,price:260000,cap:900},
+ {id:'z1',ty:'cem',n:'Zementwerk Bergheim',x:845,y:342,own:-1,price:1200000,cap:400},{id:'z2',ty:'cem',n:'Zementwerk Steinbach',x:1490,y:735,own:2,price:1200000,cap:400},
+ {id:'k4',ty:'agg',n:'Kieswerk Altheim',x:250,y:430,own:-1,price:240000,cap:800},{id:'k5',ty:'agg',n:'Kiesgrube Südstadt',x:1300,y:1250,own:4,price:260000,cap:900},{id:'z3',ty:'cem',n:'Zementwerk Burgdorf',x:1880,y:140,own:3,price:1300000,cap:450}];
 const nearT=(x,y)=>{let b=0,bd=1e9;TOWNS.forEach((t,i)=>{const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;b=i}});return b};
 SRC0.forEach(s=>s.town=nearT(s.x,s.y));
 const SRCI={agg:{cost:6,sell:11.5,fix:900,scap:6000,n:'Kies und Sand'},cem:{cost:68,sell:118,fix:4500,scap:2500,n:'Zement'}};
@@ -308,7 +353,9 @@ const haulCap=m=>{const k=m==='agg'?'kip':'silo';return S.trucks.filter(t=>t.vt=
 function mkDriver(o={}){const xp=o.xp!=null?o.xp:ri(0,70);return{id:S.did++,n:o.n||pick(DRIVERS)+' '+pick(SURN),sh:o.sh||'F',xp,tr:o.tr||pick(Object.keys(TRAITS)),wage:o.wage||Math.round(255+lvl({xp})*22+ri(0,18)),org:1,dm:0,b:0,v:0}}
 function newCands(){S.cand=[0,1,2].map(()=>{const d=mkDriver({xp:ri(0,140)});S.did--;d.id=null;return d})}
 const ini=n=>n.split(' ').map(w=>w[0]).join('');
-const ep=k=>{const own=S.src.some(s=>s.own===0&&s.ty===k&&s.stock>50);return own?SRCI[k].cost*(has('kost')?.95:1)+2:(k==='cem'?S.pc:15)};
+const mkt=k=>k==='cem'?S.pc:15;
+const conOf=k=>S.con&&S.con.find(c=>c.kind==='buy'&&c.ty===k&&c.until>=S.date);
+const ep=k=>{const own=S.src.some(s=>s.own===0&&s.ty===k&&s.stock>50);if(own)return SRCI[k].cost*(has('kost')?.95:1)+2;const c=conOf(k);return c?c.price:mkt(k)};
 
 // ===== Verkehr =====
 const segX=(p1,p2,p3,p4)=>{const d=(p2[0]-p1[0])*(p4[1]-p3[1])-(p2[1]-p1[1])*(p4[0]-p3[0]);if(!d)return false;const u=((p3[0]-p1[0])*(p4[1]-p3[1])-(p3[1]-p1[1])*(p4[0]-p3[0]))/d,v=((p3[0]-p1[0])*(p2[1]-p1[1])-(p3[1]-p1[1])*(p2[0]-p1[0]))/d;return u>=0&&u<=1&&v>=0&&v<=1};
@@ -351,16 +398,26 @@ const KEY='tbwerk-strat-v4';
 function mkTruck(pid,rent,vt='fm8',dr=null){const id=S.tid++;return{id,pid,vt,dr,name:(rent?'Sub ':VT[vt].s+' ')+String(id).padStart(2,'0'),st:'idle',tl:0,tt:0,load:null,q:0,path:null,rent:!!rent}}
 function mkPlant(town,built){const t=TOWNS[town];return{id:S.pid++,town,x:t.x+26,y:t.y-16,lines:1,eff:built?.8:.55,cem:50,cemCap:90,agg:350,aggCap:700,adm:700,admCap:1500,silos:0,build:built?1:0,down:0}}
 function initShares(){return TOWNS.map(t=>{const w=CO.map((c,i)=>{const o=TOWNS[c.town];return(i?1.05:1)/(1+(Math.hypot(t.x-o.x,t.y-o.y)/170)**2)});const s=w.reduce((a,b)=>a+b,0);return w.map(v=>v/s)})}
-function fresh(){S={date:0,t:360,cash:150000,inf:20,moral:70,sat:60,pc:138,tid:1,pid:1,oid:1,plants:[],trucks:[],orders:[],inb:[],log:[],share:initShares(),disc:Array(NT).fill(0),del:Array(NT).fill(0),st:null,wx:weather(),focus:null,done:{},res:[null,null],autoBuy:true,autoAcc:false,recv:[],dp:1.62,haul:{},drivers:[],did:1,pend:[],cand:[],loan:0,weak:[0,0,0],src:SRC0.map(s=>({...s,stock:0,lvl:1,sell:true})),mods:{},ev:null,tut:0,won:false,over:false,dayEnd:false,vet:false};
-  S.road={ev:[],n:1};S.netv=3;S.plants.push(mkPlant(0,true));for(let i=0;i<4;i++){const d=mkDriver({xp:ri(20,110),sh:i%2?'S':'F'});S.drivers.push(d);S.trucks.push(mkTruck(1,false,'fm8',d.id))}newCands();resetSt();{const e=pick(EDGES);S.road.ev.push({id:S.road.n++,e:e.i,k:'bau',f:.6,from:0,until:3*1440+1080})}return S}
-function resetSt(){S.st={rev:0,mat:0,fuel:0,toll:0,pen:0,sale:0,prod:0,m3:0,done:0,shares:S.share.map(s=>s[0])};S.del=Array(NT).fill(0)}
+function fresh(){S={date:0,t:360,cash:150000,inf:20,moral:70,sat:60,pc:138,tid:1,pid:1,oid:1,plants:[],trucks:[],orders:[],inb:[],log:[],share:initShares(),disc:Array(NT).fill(0),del:Array(NT).fill(0),st:null,wx:weather(),focus:null,done:{},res:[null,null],autoBuy:true,autoAcc:false,recv:[],dp:1.62,haul:{},drivers:[],did:1,pend:[],cand:[],loan:0,weak:CO.map(()=>0),cos:CO.map(c=>({st:'act',pl:[c.town],z:0,d:0})),rel:CO.map(()=>40),coop:CO.map(()=>false),con:[],cid:1,src:SRC0.map(s=>({...s,stock:0,lvl:1,sell:true})),mods:{},ev:null,tut:0,won:false,over:false,dayEnd:false,vet:false};
+  S.road={ev:[],n:1};S.netv=6;S.mapv=2;S.plants.push(mkPlant(0,true));for(let i=0;i<4;i++){const d=mkDriver({xp:ri(20,110),sh:i%2?'S':'F'});S.drivers.push(d);S.trucks.push(mkTruck(1,false,'fm8',d.id))}newCands();resetSt();{const e=pick(EDGES);S.road.ev.push({id:S.road.n++,e:e.i,k:'bau',f:.6,from:0,until:3*1440+1080})}return S}
+function resetSt(){S.st={rev:0,mat:0,fuel:0,toll:0,pen:0,sale:0,prod:0,part:0,tsale:0,top:0,m3:0,done:0,shares:S.share.map(s=>s[0])};S.del=Array(NT).fill(0)}
 function weather(){const t=ri(-7,8);if(t<=0&&Math.random()<.4)return{t,n:'Schneefall',snow:true};return{t,n:t<-2?'Frost':t<3?'Winterbetrieb':pick(['Bewölkt','Sonnig','Nieselregen'])}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.plants)fresh();
 if(S.units){S.drivers=S.drivers||[];S.did=S.did||1;S.pend=S.pend||[];for(const u of S.units){for(const t of S.trucks)if(t.uid===u.id&&!t.rent){const d=mkDriver({xp:u.xp,tr:u.cmd.tr,sh:t.sh==='S'?'S':'F'});S.drivers.push(d);t.dr=d.id;delete t.uid}
   for(const k of['kip','silo'])for(let i=0;i<(u.haul[k]||0);i++){const d=mkDriver();S.drivers.push(d);S.trucks.push(mkTruck(u.pid,false,k,d.id))}for(const p of u.pend)S.pend.push({vt:p.vt,pid:u.pid,ready:p.ready})}
   delete S.units;delete S.tpls;newCands()}
-if(!S.road||S.netv!==3){S.road={ev:[],n:1};S.netv=3;for(const t of S.trucks)if(t.path&&t.st!=='go'&&t.st!=='back')t.path=null}
+if(S.mapv!==2&&S.plants&&S.plants.length&&S.plants[0].x<OX+600&&!S.bigNew){const sx=p=>{p[0]+=OX;p[1]+=OY};
+  for(const p of S.plants){p.x+=OX;p.y+=OY}for(const o of S.orders){o.sx+=OX;o.sy+=OY}for(const t of S.trucks)if(t.path)t.path.forEach(sx);
+  const nsh=initShares();while(S.share.length<NT)S.share.push(nsh[S.share.length]);while(S.disc.length<NT)S.disc.push(0);while(S.del.length<NT)S.del.push(0);
+  S.src=SRC0.map(s0=>{const o=S.src.find(x=>x.id===s0.id);return o?{...s0,own:o.own,stock:o.stock,lvl:o.lvl,sell:o.sell}:{...s0,stock:0,lvl:1,sell:true}});
+  S.road={ev:[],n:1};S.netv=0;S.log.unshift({t:S.t,m:'Der Landkreis wurde erweitert: 12 neue Städte, die A 83 und neue Rohstoffwerke.',c:'ok',ts:Date.now()})}
+S.mapv=2;
+if(S.jitv!==1&&S.plants&&S.plants.length){for(const p of S.plants){const t=TOWNS[p.town];p.x+=t.jx;p.y+=t.jy}for(const o of S.orders){const t=TOWNS[o.town];o.sx+=t.jx;o.sy+=t.jy}for(const tr of S.trucks)if(tr.st!=='go'&&tr.st!=='back'&&tr.st!=='move')tr.path=null}
+S.jitv=1;
+if(!S.rel){S.rel=CO.map(()=>40);S.coop=CO.map(()=>false);S.con=[];S.cid=1}
+if(!S.cos){const ns=initShares();S.share=S.share.map((s,r)=>{const n=ns[r],add=n.slice(s.length).reduce((a,b)=>a+b,0);return s.map(v=>v*(1-add)).concat(n.slice(s.length))});while(S.weak.length<NC)S.weak.push(0);S.cos=CO.map(c=>({st:'act',pl:[c.town],z:0,d:0}))}
+if(!S.road||S.netv!==6){S.road={ev:[],n:1};S.netv=6;for(const t of S.trucks)if(t.path&&t.st!=='go'&&t.st!=='back')t.path=null}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let speed=0,tab='',sel=null,mode='m',polDirty=true;
 const has=id=>!!S.done[id];
@@ -386,37 +443,69 @@ const leader=r=>{const s=S.share[r];return s.indexOf(Math.max(...s))};
 
 // ===== Aufträge =====
 function mkOrder(big,town){
-  const cand=TOWNS.map((t,i)=>i).filter(reachable);if(!cand.length)return;
-  if(town==null){let tot=0;const w=cand.map(i=>{const v=TOWNS[i].p*(S.share[i][0]+.06);tot+=v;return v});let r=Math.random()*tot;town=cand[0];for(let k=0;k<cand.length;k++){r-=w[k];if(r<=0){town=cand[k];break}}}
+  const hasCo=S.coop&&S.coop.some((v,c)=>v&&c&&S.cos[c].st==='act');const cand=TOWNS.map((t,i)=>i).filter(i=>reachable(i)||hasCo);if(!cand.length)return;
+  if(town==null){let tot=0;const w=cand.map(i=>{const v=TOWNS[i].p*(S.share[i][0]+.06)*(reachable(i)?1:.5)*(1+.5*adEff('signs',i));tot+=v;return v});let r=Math.random()*tot;town=cand[0];for(let k=0;k<cand.length;k++){r-=w[k];if(r<=0){town=cand[k];break}}}
   const T=TOWNS[town],G=TG[town];let sx,sy;if(G&&G.cand.length){const ci=pick(G.cand),[nx,ny]=G.N[ci],nb=G.N[G.A[ci][0]],l=Math.hypot(nb[0]-nx,nb[1]-ny)||1,sd=Math.random()<.5?-1:1;sx=nx-(nb[1]-ny)/l*2.3*sd;sy=ny+(nb[0]-nx)/l*2.3*sd}else{const a=Math.random()*6.28,rr=rnd(8,20);sx=T.x+Math.cos(a)*rr;sy=T.y+Math.sin(a)*rr}const bp=bestPlant(town,sx,sy);if(!bp)return;
   const kind=big?'i':T.p>20?pick(['s','m','m','i']):pick(['s','s','s','m','i']);
   const cls=kind==='s'?pick(['C20/25','C25/30','C25/30','C30/37']):kind==='m'?pick(['C25/30','C30/37','C30/37','C35/45']):pick(['C25/30','C30/37','C35/45']);
   const vol=big?ri(90,140):kind==='s'?ri(3,16):kind==='m'?ri(18,60):ri(14,48),m=big?'P':kind==='s'?pick(['R','R','P','K']):pick(['P','P','K','R']);
   const sat=isSat(),start=Math.ceil((S.t+rnd(75,190))/15)*15;if(start>(sat?12.5:15.5)*60)return;
-  const z=ZONE(bp.km),base=Math.round(CLS[cls].p*rnd(.96,1.06)*(.94+S.sat/800)*(has('prem')?1.06:1))+(has('svb')?4:0)-S.disc[town];
+  const z=ZONE(bp.km),base=Math.round(CLS[cls].p*rnd(.96,1.06)*(.94+S.sat/800)*(has('prem')?1.06:1))+(has('svb')?4:0)-S.disc[town]-(adOn('promo',town)?5:0);
   const pw=S.wx.t<3?8:0,price=base+ZS[z]+pw,mm=vol<6?Math.round((6-vol)*22):0;
   const o={id:S.oid++,town,sx,sy,pid:bp.p.id,km:bp.km,zone:z,cust:pick(CUST),use:big?'Großprojekt Brückenwiderlager':pick(USE[kind]),cls,vol,m,base,pz:ZS[z],pw,price,mm,start,st:'new',exp:S.t+(big?45:30),loads:[]};
-  const endAge=()=>mixT(bp.p)+tripMin(o)+pourMin(o,8)+4;if(endAge()>maxAge()-3){o.m='R';if(endAge()>maxAge()-3)return}
+  const endAge=()=>mixT(bp.p)+tripMin(o)+pourMin(o,8)+4;o.far=!reachable(town);if(!o.far&&endAge()>maxAge()-3){o.m='R';if(endAge()>maxAge()-3)return}
   o.pay=kind==='s'?0:pick([3,5,5,7]);
   const n=Math.ceil(vol/8),iv=pourMin(o,8)+3;for(let i=0;i<n;i++)o.loads.push({i,vol:i<n-1?8:vol-8*(n-1),slot:start+i*iv,st:'open',late:0,cd:0});
-  S.orders.push(o);if(S.autoAcc&&feas(o).ok&&est(o,4)>0)offer(o,4);return o}
-const est=(o,d=0)=>o.vol*(o.price-d)+o.mm-o.vol*(matc(o.cls)+winterC())-o.loads.length*o.km*2*KMC();
-const winP=(o,d)=>clamp(.22+S.share[o.town][0]*.55+(S.sat-60)/250+d*.05-(o.zone-1)*.03,.05,.95);
-function offer(o,d){if(o.st!=='new')return;if(Math.random()<winP(o,d)){o.price-=d;accept(o);log(`Zuschlag: ${o.use} in ${TOWNS[o.town].n} zu ${o.price} €/m³`,'ok')}else{const s=S.share[o.town],c=s[1]>s[2]?1:2;s[0]=Math.max(.02,s[0]-.003);s[c]+=.003;S.orders=S.orders.filter(x=>x!==o);if(sel&&sel.k==='o'&&sel.id===o.id)sel=null;log(`${CO[c].s} bekommt den Auftrag ${o.use} in ${TOWNS[o.town].n}`,'warn')}}
+  S.orders.push(o);if(S.autoAcc&&!o.far&&feas(o).ok&&est(o,4)>0)offer(o,4);return o}
+const est=(o,d=0)=>o.far?o.vol*(o.price-d)*(1-PPF):o.vol*(o.price-d)+o.mm-o.vol*(matc(o.cls)+winterC())-o.loads.length*o.km*2*KMC();
+const MK=[
+ {id:'paper',n:'Anzeige im Lokalblatt',d:'Holt 12 % der Konkurrenzanteile in der Region',c:2500,inf:5,days:0,steal:.12},
+ {id:'radio',n:'Radiospot im Regionalsender',d:'Holt 25 % der Konkurrenzanteile in der Region',c:9000,inf:15,days:0,steal:.25},
+ {id:'signs',n:'Fahrzeug- und Baustellenwerbung',d:'7 Tage lang 50 % mehr Anfragen aus der Region',c:6000,inf:0,days:7},
+ {id:'brunch',n:'Bauunternehmer-Frühstück',d:'7 Tage lang +12 % Zuschlagschance in der Region',c:7000,inf:20,days:7},
+ {id:'promo',n:'Einführungsrabatt',d:'5 Tage −5 €/m³, dafür +10 % Zuschlag und doppelte Kundenbindung',c:0,inf:10,days:5},
+ {id:'sport',n:'Sponsoring Sportverein',d:'14 Tage lang gewinnt die Konkurrenz hier keine Anteile, Zufriedenheit +2',c:15000,inf:10,days:14},
+ {id:'fair',n:'Stand auf der Baumesse',d:'Im ganzen Kreis 6 % der Konkurrenzanteile, Zufriedenheit +3',c:30000,inf:35,days:0,steal:.06,all:1}];
+const adOn=(k,r)=>S.ads&&S.ads.some(a=>a.k===k&&a.r===r&&a.until>=S.date);
+const adFat=(k,r)=>(S.adf&&S.adf[k+':'+(MK.find(m=>m.id===k).all?-1:r)])||0;
+const mkInf=m=>Math.round(m.inf*(has('praes')?.5:1));
+const stealGain=(r,f)=>(1-S.share[r][0])*f;
+function steal(r,f){const s=S.share[r];let g=0;for(let c=1;c<NC;c++){const v=s[c]*f;s[c]-=v;g+=v}s[0]+=g;return g}
+function doMk(k,r){const m=MK.find(x=>x.id===k),inf=mkInf(m);if(!m||S.cash<m.c||S.inf<inf)return;const key=k+':'+(m.all?-1:r),eff=1-((S.adf||{})[key]||0);S.cash-=m.c;S.inf-=inf;S.adf=S.adf||{};S.adf[key]=Math.min(.9,((S.adf[key])||0)+.35);S.ads=S.ads||[];
+  let g=0;if(m.steal){for(const rr of m.all?TOWNS.map((_,i)=>i):[r])g+=steal(rr,m.steal*eff);if(m.all){g/=NT;S.sat=Math.min(100,S.sat+3*eff)}}
+  else S.ads.push({k,r,until:S.date+m.days-1,eff});
+  if(k==='sport')S.sat=Math.min(100,S.sat+2*eff);polDirty=true;
+  log(`${m.n}${m.all?'':' in '+TOWNS[r].n}${m.steal?`: +${(g*100).toFixed(1)} Prozentpunkte${m.all?' im Schnitt':''}`:` läuft ${m.days} Tage`}${eff<.99?` (Wirkung ${Math.round(eff*100)} %)`:''}`,'ok')}
+const adEff=(k,r)=>{const a=S.ads&&S.ads.find(a=>a.k===k&&a.r===r&&a.until>=S.date);return a?a.eff:0};
+const winP=(o,d)=>clamp(.22+S.share[o.town][0]*.55+(S.sat-60)/250+d*.05-(o.zone-1)*.03+.12*adEff('brunch',o.town)+.1*adEff('promo',o.town),.05,.95);
+const coops=()=>CO.map((_,c)=>c).filter(c=>c&&S.coop[c]&&S.cos[c].st==='act');
+const PPF=.86;
+function setPart(o,c,frac){const op=o.loads.filter(l=>l.st==='open'&&l.p==null);if(!op.length)return;op.forEach((l,i)=>{if(frac>=1||i%2===0)l.p=c});o.part={c,frac,pp:Math.round(o.price*PPF)};S.rel[c]=Math.min(100,S.rel[c]+2);log(frac>=1?`${CO[c].s} liefert ${o.use} in ${TOWNS[o.town].n} für dich`:`ARGE mit ${CO[c].s}: ${o.use} in ${TOWNS[o.town].n} wird geteilt`,'ok')}
+function offerP(o,c,d){if(o.st!=='new')return;if(Math.random()<winP(o,d)*.9){o.price-=d;o.st='run';setPart(o,c,1);log(`Zuschlag über ${CO[c].s}: ${o.use} in ${TOWNS[o.town].n}`,'ok')}else{S.orders=S.orders.filter(x=>x!==o);if(sel&&sel.k==='o'&&sel.id===o.id)sel=null;log(`Kein Zuschlag für ${o.use} in ${TOWNS[o.town].n}`,'warn')}}
+const MINQ={cem:27,agg:100};
+function conBuy(s){if(conOf(s.ty))return;const own=s.own,ok=own<0||(S.coop[own]&&S.rel[own]>=40);if(!ok)return;const price=Math.round(mkt(s.ty)*(own<0?.88:.92)*10)/10;
+  S.con.push({id:S.cid++,kind:'buy',src:s.id,n:s.n,ty:s.ty,own,price,min:MINQ[s.ty],used:0,until:S.date+14});if(own>0)S.rel[own]=Math.min(100,S.rel[own]+4);log(`Liefervertrag mit ${s.n}: ${price} €/t für 14 Tage`,'ok')}
+const sellP=(s,c)=>clamp(.25+S.rel[c]/120+(S.coop[c]?.15:0),.05,.95);
+function conSell(s,c){const q=s.ty==='cem'?120:300,price=Math.round(SRCI[s.ty].sell*(s.ty==='cem'?S.pc/138:1)*1.08*10)/10;if(Math.random()<sellP(s,c)){S.con.push({id:S.cid++,kind:'sell',src:s.id,n:s.n,ty:s.ty,c,q,price,until:S.date+7});S.rel[c]=Math.min(100,S.rel[c]+4);log(`${CO[c].s} kauft ${q} t/Tag aus ${s.n} zu ${price} €/t`,'ok')}else{S.rel[c]=Math.max(0,S.rel[c]-1);log(`${CO[c].s} lehnt das Angebot für ${s.n} ab`,'warn')}}
+function conDay(){for(const k of S.con){if(k.until<S.date)continue;
+    if(k.kind==='buy'){if(k.used<k.min){const f=Math.round((k.min-k.used)*k.price*.5);S.cash-=f;S.st.top+=f}k.used=0}
+    else{const s=S.src.find(x=>x.id===k.src);if(!s||s.own!==0||S.cos[k.c].st!=='act'){k.until=-1;continue}const q=Math.min(k.q,s.stock);s.stock-=q;const v=q*k.price;S.cash+=v;S.st.tsale+=v;if(q<k.q)S.rel[k.c]=Math.max(0,S.rel[k.c]-3);else S.rel[k.c]=Math.min(100,S.rel[k.c]+1)}}
+  S.con=S.con.filter(k=>k.until>=S.date+1);for(let c=1;c<NC;c++){if(S.cos[c].st!=='act'){S.coop[c]=false;continue}if(S.coop[c])S.rel[c]=Math.min(100,S.rel[c]+1);else S.rel[c]+=(40-S.rel[c])*.05}}
+function offer(o,d){if(o.st!=='new')return;if(Math.random()<winP(o,d)){o.price-=d;accept(o);log(`Zuschlag: ${o.use} in ${TOWNS[o.town].n} zu ${o.price} €/m³`,'ok')}else{const s=S.share[o.town],c=AIs().sort((a,b)=>s[b]-s[a])[0]||1;s[0]=Math.max(.02,s[0]-.003);s[c]+=.003;S.orders=S.orders.filter(x=>x!==o);if(sel&&sel.k==='o'&&sel.id===o.id)sel=null;log(`${CO[c].s} bekommt den Auftrag ${o.use} in ${TOWNS[o.town].n}`,'warn')}}
 const bill=(o,a)=>{if(!o.pay)S.cash+=a;else S.recv.push({a,due:S.date+o.pay,c:o.cust})};
 const recvSum=()=>S.recv.reduce((s,r)=>s+r.a,0);
 function need(pid,extra){const b=Array(56).fill(0),add=(o,l)=>{const p=plant(o.pid);const tm=tripMin(o),a=l.slot-tm-mixT(p,l.vol)-3,e=l.slot+pourMin(o,l.vol)+tm+8;for(let k=Math.max(0,Math.floor((a-360)/15));k<56&&360+k*15<e;k++)b[k]++};
-  for(const o of S.orders)if(o.st==='run'&&o.pid===pid)for(const l of o.loads)if(l.st==='open'||l.st==='sent')add(o,l);
+  for(const o of S.orders)if(o.st==='run'&&o.pid===pid)for(const l of o.loads)if((l.st==='open'||l.st==='sent')&&l.p==null)add(o,l);
   const base=b.slice();if(extra)for(const l of extra.loads)add(extra,l);return{base,all:b}}
 const avail=pid=>S.trucks.filter(t=>t.pid===pid&&t.st!=='broken').length;
-function feas(o){const{all}=need(o.pid,o),cap=capArr(o.pid);let k=all.findIndex((v,i)=>v>cap[i]&&360+i*15>=S.t-15);
+function feas(o){const{all}=need(o.pid,o.far?{loads:[],m:o.m}:o),cap=capArr(o.pid);let k=all.findIndex((v,i)=>v>cap[i]&&360+i*15>=S.t-15);
   const age=mixT(plant(o.pid))+tripMin(o)+pourMin(o,8)+4;return{ok:k<0&&age<=maxAge()-3,peak:k<0?0:all[k],at:k<0?0:360+k*15,age,a:k<0?0:cap[k]}}
 function accept(o){if(o.st!=='new')return;o.st='run';log(`Angenommen: ${o.use}, ${o.vol} m³ ${o.cls} in ${TOWNS[o.town].n}`)}
 function decline(o){S.orders=S.orders.filter(x=>x!==o);S.share[o.town][0]=Math.max(.02,S.share[o.town][0]-.004);if(sel&&sel.k==='o'&&sel.id===o.id)sel=null}
 function ideal(o,l){const p=plant(o.pid),q=S.trucks.filter(t=>t.pid===o.pid&&t.st==='queue').length;const tm=tripMin(o);return tm>=999?Infinity:l.slot-tm-mixT(p,l.vol)-Math.ceil(q*mixT(p)/p.lines)-3}
-function dispatch(o){const l=o.loads.find(x=>x.st==='open');if(!l)return false;const back=l.slot+pourMin(o,l.vol)+tripMin(o)+8;
+function dispatch(o){const l=o.loads.find(x=>x.st==='open'&&x.p==null);if(!l)return false;const back=l.slot+pourMin(o,l.vol)+tripMin(o)+8;
   const c=S.trucks.filter(t=>t.st==='idle'&&VT[t.vt].k==='mix'&&t.pid===o.pid&&S.t>=shiftOf(t)[0]&&S.t<shiftOf(t)[1]-20);const tr=c.find(t=>shiftOf(t)[1]>=back)||c[0];if(!tr)return false;
-  const cap=VT[tr.vt].cap;if(cap>l.vol){const last=[...o.loads].reverse().find(x=>x.st==='open'&&x!==l);if(last){const mv=Math.min(cap-l.vol,last.vol);l.vol+=mv;last.vol-=mv;if(last.vol<=0)last.st='x'}}
+  const cap=VT[tr.vt].cap;if(cap>l.vol){const last=[...o.loads].reverse().find(x=>x.st==='open'&&x!==l&&x.p==null);if(last){const mv=Math.min(cap-l.vol,last.vol);l.vol+=mv;last.vol-=mv;if(last.vol<=0)last.st='x'}}
   else if(cap<l.vol){const ex=l.vol-cap,lt=o.loads[o.loads.length-1];l.vol=cap;o.loads.push({i:o.loads.length,vol:ex,slot:lt.slot+pourMin(o,8)+3,st:'open',late:0,cd:0})}
   if(o.m==='P'&&!o.pmp){const pm=S.trucks.find(t=>t.vt==='pump'&&t.st==='idle'&&t.pid===o.pid&&S.t>=shiftOf(t)[0]&&S.t<shiftOf(t)[1]);if(pm){o.pmp=pm.id;pm.st='go';pm.load={oid:o.id,pump:1};const tq=trip(o,pm);pm.path=tq.pts;pm.tt=pm.tl=tq.min;const k2=o.km*2*KMC();S.cash-=k2;S.st.fuel+=k2;log(`${pm.name}: Pumpe fährt zu ${o.cust}`)}}
   l.st='sent';tr.st='queue';tr.q=S.t+Math.random()*.1;tr.load={oid:o.id,li:l.i,vol:l.vol,mixedAt:0};return true}
@@ -459,7 +548,8 @@ function step(){
     for(let k=0;k<p.lines-mixing&&k<q.length;k++){const tr=q[k],o=order(tr.load.oid),r=CLS[o.cls],v=tr.load.vol,cf=has('cem3')?.9:1;
       const miss=p.cem<r.c*cf*v?'Zement':p.agg<r.a*v?'Kies':p.adm<r.x*v?'Zusatzmittel':'';if(miss){if(S.t%15===0)log(`${TOWNS[p.town].n}: ${miss} fehlt!`,'bad');break}
       p.cem-=r.c*cf*v;p.agg-=r.a*v;p.adm-=r.x*v;const w=winterC()*v;S.st.mat+=matc(o.cls)*v;S.cash-=w;S.st.mat+=w;tr.st='mix';tr.tt=tr.tl=mixT(p,v);tr.load.mixedAt=S.t}}
-  for(const o of S.orders)if(o.st==='run'){const l=o.loads.find(x=>x.st==='open');if(l&&S.t>=ideal(o,l))dispatch(o)}
+  for(const o of S.orders)if(o.st==='run'&&o.part)for(const l of o.loads)if(l.p!=null&&l.st==='open'&&S.t>=l.slot){l.st='done';l.late=0;let rev=l.vol*o.price;if(l.i===0)rev+=o.mm;bill(o,rev);S.st.rev+=rev;S.st.m3+=l.vol;S.del[o.town]+=l.vol*.6;const pc=l.vol*o.part.pp;S.cash-=pc;S.st.part+=pc;checkDone(o)}
+  for(const o of S.orders)if(o.st==='run'){const l=o.loads.find(x=>x.st==='open'&&x.p==null);if(l&&S.t>=ideal(o,l))dispatch(o)}
   if(S.t%10===0&&S.autoBuy)for(const p of S.plants)if(p.build>=1)for(const k of['cem','agg','adm'])if(p[k]+inbQ(p,k)<p[k+'Cap']*.35&&p[k]+inbQ(p,k)+BUY[k].q<=p[k+'Cap'])buy(p,k,true);
   for(const d of S.inb)if(S.t>=d.eta){const p=plant(d.pid);if(p)p[d.k]=Math.min(p[d.k+'Cap'],p[d.k]+d.q);d.done=1}
   S.inb=S.inb.filter(d=>!d.done);
@@ -498,10 +588,12 @@ const DEC=[
  {id:'loan',n:'Investitionskredit',d:'300.000 € von der Hausbank, 6 % Zinsen, Tilgung 3.000 € pro Tag. Höchstens 600.000 €.',inf:15,c:0},
  {id:'maint',n:'Erholungsprämie',d:'Alle Fahrer sind wieder voll ausgeruht',inf:20,c:3500},
  {id:'fact',n:'Factoring',d:'Offene Forderungen sofort an eine Factoring-Bank verkaufen, 3 % Gebühr',inf:5,c:0},
- {id:'ads',n:'Werbekampagne',d:'+8 % Marktanteil in einer Region. Region auf der Karte antippen.',inf:()=>has('praes')?20:40,c:5000,map:1}];
+ {id:'ads',n:'Regionales Marketing',d:'Sechs Maßnahmen von der Zeitungsanzeige bis zum Vereinssponsoring. Region auf der Karte antippen.',inf:0,c:0,map:1},
+ {id:'fair',n:'Stand auf der Baumesse',d:'Im ganzen Kreis 6 % der Konkurrenzanteile, Zufriedenheit +3. Wiederholung wirkt schwächer.',inf:()=>mkInf(MK[6]),c:30000}];
 const dv=(v)=>typeof v==='function'?v():v;
 function doDec(id,town){const d=DEC.find(x=>x.id===id),inf=dv(d.inf),c=dv(d.c);if(S.inf<inf||S.cash<c)return;
-  if(id==='ads'){if(town==null)return;const s=S.share[town];s[0]+=.08;const t=s.reduce((a,b)=>a+b,0);for(let i=0;i<3;i++)s[i]/=t;polDirty=true;log(`Werbekampagne in ${TOWNS[town].n} gestartet`,'ok')}
+  if(id==='ads')return;
+  if(id==='fair'){doMk('fair',0);return}
   else if(id==='rent'){let best=S.plants[0],bk=1e9;for(const p of S.plants)if(p.build>=1){const{base}=need(p.id),cap=capArr(p.id),k=base.findIndex((v,i)=>v>cap[i]);if(k>=0&&k<bk){bk=k;best=p}}S.trucks.push(mkTruck(best.id,true,'fm8'));log(`Fremdfahrzeug für ${TOWNS[best.town].n} angemietet`,'ok')}
   else if(id==='cem'){const p=S.plants[0];p.cem=Math.min(p.cemCap+27,p.cem+27);log('Notlieferung Zement eingetroffen','ok')}
   else if(id==='lobby'){S.mods.lobby=S.date+1;log('Bauamt signalisiert schnellere Genehmigungen','ok')}
@@ -515,9 +607,9 @@ function doDec(id,town){const d=DEC.find(x=>x.id===id),inf=dv(d.inf),c=dv(d.c);i
 const EV=[
  {id:'cem',pre:()=>({}),t:'Engpass im Zementwerk',x:()=>'Das Zementwerk meldet einen Ofenstillstand. Der Vertrieb bietet Ware nur noch mit Aufschlag an.',o:[
    {l:'Aufschlag akzeptieren',d:'Zementpreis +16 €/t',f:()=>{S.pc+=16}},{l:'Abwarten',d:'Zementlieferungen dauern heute doppelt so lange',f:()=>{S.mods.slow=S.date}}]},
- {id:'war',pre:()=>{const r=TOWNS.map((_,i)=>i).filter(i=>S.share[i][0]>.15&&Math.max(S.share[i][1],S.share[i][2])>.2);if(!r.length)return null;const t=pick(r);return{t,c:S.share[t][1]>S.share[t][2]?1:2}},
+ {id:'war',pre:()=>{const r=TOWNS.map((_,i)=>i).filter(i=>S.share[i][0]>.15&&AIs().some(c=>!S.coop[c]&&S.share[i][c]>.2));if(!r.length)return null;const t=pick(r),cs=AIs().filter(c=>!S.coop[c]).sort((a,b)=>S.share[t][b]-S.share[t][a]);return cs.length?{t,c:cs[0]}:null},
   t:'Preiskampf',x:d=>`${CO[d.c].n} senkt in ${TOWNS[d.t].n} die Listenpreise um 6 €/m³. Mehrere Stammkunden fragen nach.`,o:[
-   {l:'Preise anpassen',d:d=>`Dauerhaft −6 €/m³ in ${TOWNS[d.t].n}`,f:d=>{S.disc[d.t]+=6}},{l:'Preis halten',d:d=>`−7 % Marktanteil in ${TOWNS[d.t].n}`,f:d=>{const s=S.share[d.t];s[0]=Math.max(.02,s[0]-.07);s[d.c]+=.07;polDirty=true}}]},
+   {l:'Preise anpassen',d:d=>`Dauerhaft −6 €/m³ in ${TOWNS[d.t].n}`,f:d=>{S.disc[d.t]+=6}},{l:'Preis halten',d:d=>`−7 % Marktanteil in ${TOWNS[d.t].n}`,f:d=>{const s=S.share[d.t];s[0]=Math.max(.02,s[0]-.07);s[d.c]+=.07;S.rel[d.c]=Math.max(0,S.rel[d.c]-5);polDirty=true}}]},
  {id:'works',pre:()=>S.wx.t<3?{}:null,t:'Der Betriebsrat fordert Winterzulage',x:()=>'Die Fahrer stehen bei Minusgraden ab fünf Uhr auf dem Hof. Der Betriebsrat verlangt eine Zulage.',o:[
    {l:'Zulage zahlen',d:'3.000 € einmalig, Moral +10',f:()=>{S.cash-=3000;S.moral=Math.min(100,S.moral+10)}},{l:'Ablehnen',d:'Moral −12, Einfluss +10',f:()=>{S.moral=Math.max(0,S.moral-12);S.inf+=10}}]},
  {id:'bid',pre:()=>{const r=TOWNS.map((_,i)=>i).filter(reachable);return r.length?{t:pick(r)}:null},t:'Ausschreibung: Brückenbau',x:d=>`Das Straßenbauamt schreibt die Betonlieferung für eine Brücke bei ${TOWNS[d.t].n} aus: über 90 m³ C30/37 per Pumpe.`,o:[
@@ -530,45 +622,59 @@ const EV=[
    {l:'Einstellen',d:'Profi-Fahrer, Schrauber, 360 €/Tag',f:()=>{S.vet=true;S.drivers.push(mkDriver({xp:230,tr:'wrench',wage:360}));S.moral=Math.min(100,S.moral+3);log('Neuer Profi-Fahrer eingestellt. Unter Fahrzeuge einem Mischer zuteilen.','ok')}},{l:'Ablehnen',d:'Keine Auswirkung',f:()=>{}}]},
  {id:'dflt',pre:()=>{const r=S.recv.filter(x=>x.a>1500);if(!r.length)return null;const c=pick(r).c;return{c,a:S.recv.filter(x=>x.c===c).reduce((s,x)=>s+x.a,0)}},t:'Kunde zahlt nicht',x:d=>`${d.c} hat Insolvenz angemeldet. Offen sind ${eur(d.a)} aus Betonlieferungen.`,o:[
    {l:'Inkasso beauftragen',d:'800 €, die Hälfte kommt in 7 Tagen',f:d=>{S.cash-=800;for(const r of S.recv)if(r.c===d.c){r.a/=2;r.due=S.date+7}}},{l:'Forderung abschreiben',d:d=>`Verlust ${eur(d.a)}`,f:d=>{S.recv=S.recv.filter(r=>r.c!==d.c);S.st.pen+=d.a}}]},
- {id:'zreq',pre:()=>{const s=S.src.find(s=>s.own===0&&s.ty==='cem'&&s.stock>=300);return s?{s:s.id,c:ri(1,2)}:null},t:'Zementanfrage der Konkurrenz',x:d=>`${CO[d.c].n} hat Lieferprobleme und fragt 300 t Zement aus deinem Werk an.`,o:[
+ {id:'zreq',pre:()=>{const s=S.src.find(s=>s.own===0&&s.ty==='cem'&&s.stock>=300);return s&&AIs().length?{s:s.id,c:pick(AIs())}:null},t:'Zementanfrage der Konkurrenz',x:d=>`${CO[d.c].n} hat Lieferprobleme und fragt 300 t Zement aus deinem Werk an.`,o:[
    {l:'Liefern',d:'+37.500 €, Konkurrent bleibt stark',f:d=>{S.src.find(s=>s.id===d.s).stock-=300;S.cash+=37500;S.st.sale+=37500}},{l:'Ablehnen',d:'Konkurrent wächst heute nicht, Einfluss +5',f:d=>{S.mods['no'+d.c]=S.date;S.inf+=5}}]},
  {id:'vsperr',pre:()=>{const e=pick(EDGES.filter(q=>q.ty==='B'||q.ty==='A'));return e?{e:e.i}:null},t:'Vollsperrung angekündigt',x:d=>`Das Straßenbauamt will die ${eName(EDGES[d.e])} für drei Tage voll sperren. Die Fahrbahn wird erneuert.`,o:[
    {l:'Beim Bauamt vorsprechen',d:'20 Einfluss: Bauarbeiten nur halbseitig mit Ampel',f:d=>{if(S.inf>=20){S.inf-=20;addEv({e:d.e,k:'bau',f:.6,from:ABS(),until:(S.date+3)*1440+1080})}else addEv({e:d.e,k:'bau',cl:1,from:ABS(),until:(S.date+3)*1440+1080})}},{l:'Hinnehmen',d:'Drei Tage Vollsperrung mit Umleitung',f:d=>{addEv({e:d.e,k:'bau',cl:1,from:ABS(),until:(S.date+3)*1440+1080})}}]},
  {id:'lkwban',pre:()=>({n:pick(TOWNS.map((_,i)=>i).filter(i=>TOWNS[i].p>=10&&i!==0))}),t:'Lkw-Durchfahrverbot',x:d=>`Der Gemeinderat von ${TOWNS[d.n].n} will die Ortsdurchfahrt wegen Lärmbeschwerden für Lkw über 7,5 t sperren.`,o:[
    {l:'Ausnahmegenehmigung beantragen',d:'1.500 € und 10 Einfluss',f:()=>{S.cash-=1500;S.inf=Math.max(0,S.inf-10)}},{l:'Umfahren',d:'Fünf Tage lang +10 min Umweg durch den Ort',f:d=>{addEv({n:d.n,k:'ban',f:10,from:ABS(),until:(S.date+5)*1440+1080})}}]},
+ {id:'insol',pre:()=>null,t:'Insolvenz eines Konkurrenten',x:d=>`${CO[d.c].n} hat in keiner Region mehr die Marktführung und hat Insolvenz angemeldet. Der Insolvenzverwalter verkauft Werk, Fahrzeuge, Kundenstamm${S.src.some(s=>s.own===d.c)?' und Rohstoffwerke':''} für ${eur(coPrice(d.c))}. Andere Firmen bieten mit. Nach drei Tagen wird die Firma abgewickelt.`,o:[
+   {l:'Übernehmen',d:d=>`${eur(coPrice(d.c))} · alle Marktanteile, Werke mit je 3 Fahrmischern`,f:d=>{const p=coPrice(d.c);if(S.cash>=p&&S.cos[d.c].st==='ins'){S.cash-=p;coBuy(0,d.c)}else log('Für die Übernahme fehlt das Geld. Tipp: Investitionskredit.','bad')}},{l:'Später entscheiden',d:'Die Firma bleibt drei Tage lang zu haben, aber die Konkurrenz bietet mit',f:()=>{}}]},
  {id:'press',pre:()=>({}),t:'Die Lokalzeitung möchte berichten',x:()=>'Eine Redakteurin will eine Reportage über das Werk schreiben: Wie kommt der Beton im Winter auf die Baustelle?',o:[
    {l:'Werk zeigen',d:'2.000 €, Zufriedenheit +4, Anteil +2 % in Waldstadt',f:()=>{S.cash-=2000;S.sat=Math.min(100,S.sat+4);S.share[0][0]+=.02;polDirty=true}},{l:'Keine Zeit',d:'Keine Auswirkung',f:()=>{}}]}];
 function fireEvent(){const c=EV.map(e=>[e,e.pre()]).filter(([,d])=>d);if(!c.length)return;const[e,d]=pick(c);S.ev={id:e.id,d};showEvent()}
 const PIC=`<svg viewBox="0 0 520 130" preserveAspectRatio="xMidYMax slice"><path d="M0 100 C120 70 220 90 330 80 S470 70 520 85 V130 H0Z" fill="#6c7a5a"/><g fill="#d8d6cf"><rect x="70" y="20" width="26" height="90" rx="3"/><rect x="100" y="20" width="26" height="90" rx="3"/></g><rect x="140" y="30" width="60" height="80" fill="#c9c5bc"/><rect x="140" y="30" width="60" height="10" fill="#e8742a"/><g transform="translate(300 96)"><rect x="0" y="-8" width="90" height="8" fill="#2f3337"/><path d="M62 -36 h16 l10 14 v14 h-26z" fill="#e8742a"/><ellipse cx="32" cy="-22" rx="28" ry="13" fill="#e6e3dc"/><circle cx="16" cy="2" r="7" fill="#1e1f21"/><circle cx="74" cy="2" r="7" fill="#1e1f21"/></g></svg>`;
-function showEvent(){const e=EV.find(x=>x.id===S.ev.id),d=S.ev.d;speed0=speed||speed0;speed=0;
-  $('#dlg').innerHTML=`<div class="pic">${PIC}</div><div class="in"><h2>${esc(e.t)}</h2><p>${esc(e.x(d))}</p>${e.o.map((o,i)=>`<button class="opt ${i?'':'pri'}" data-a="evo" data-v="${i}">${esc(o.l)}<small style="${i?'':'color:#fff3'}">${esc(dv2(o.d,d))}</small></button>`).join('')}</div>`;$('#modal').classList.add('show')}
+function showEvent(){if(!S.ev)return;const e=EV.find(x=>x.id===S.ev.id),d=S.ev.d;speed0=speed||speed0;speed=0;
+  $('#dlg').innerHTML=`<div class="pic">${PIC}</div><div class="in"><h2>${esc(e.t)}</h2><p>${esc(e.x(d))}</p>${e.o.map((o,i)=>`<button class="opt ${i?'':'pri'}" data-a="evo" data-v="${i}">${esc(o.l)}<small style="${i?'':'color:#ffffffd9'}">${esc(dv2(o.d,d))}</small></button>`).join('')}</div>`;$('#modal').classList.add('show')}
 const dv2=(v,d)=>typeof v==='function'?v(d):v;
 let speed0=1;
 
 // ===== Tagesende =====
+const coPrice=c=>Math.round(250000+S.cos[c].pl.length*220000+S.src.filter(s=>s.own===c).reduce((a,s)=>a+s.price*.35,0));
+function coBuy(b,c){const C=S.cos[c];for(const s of S.share){s[b]+=s[c];s[c]=0}for(const s of S.src)if(s.own===c)s.own=b;
+  if(b===0){for(const q of C.pl)if(!S.plants.some(p=>p.town===q)){const p=mkPlant(q,true);S.plants.push(p);for(let i=0;i<3;i++){const d=mkDriver({xp:ri(30,120),sh:i%2?'S':'F'});S.drivers.push(d);S.trucks.push(mkTruck(p.id,false,'fm8',d.id))}}}
+  else S.cos[b].pl.push(...C.pl);C.st='gone';C.by=b;polDirty=true;
+  log(b===0?`Übernahme: ${CO[c].n} gehört jetzt dir. Werke, Fahrzeuge, Kunden und Rohstoffwerke übernommen.`:`${CO[b].n} übernimmt die insolvente ${CO[c].n}.`,b===0?'ok':'warn')}
+function coExit(c){const C=S.cos[c];for(const s of S.share){const v=s[c];s[c]=0;const rest=s.reduce((a,b)=>a+b,0)||1;for(let k=0;k<NC;k++)s[k]+=v*s[k]/rest}for(const s of S.src)if(s.own===c)s.own=-1;C.st='gone';C.by=-1;polDirty=true;log(`${CO[c].n} ist vom Markt verschwunden. Ihre Kunden verteilen sich neu.`,'warn')}
+function coDay(){for(let c=1;c<NC;c++){const C=S.cos[c];
+    if(C.st==='act'){const n=TOWNS.filter((_,r)=>leader(r)===c).length;C.z=n?0:C.z+1;if(C.z>=2&&S.date>=1){C.st='ins';C.d=S.date;log(`${CO[c].n} hat alle Regionen verloren und ist insolvent! Übernahme bis ${DOW[dateOf(S.date+3).getDay()]} möglich.`,'bad');S.pendEv={id:'insol',d:{c}}}}
+    else if(C.st==='ins'){if(S.date-C.d>=3){coExit(c);continue}const bs=AIs().filter(b=>b!==c);for(const b of bs.sort(()=>Math.random()-.5))if(Math.random()<.3){coBuy(b,c);break}}}
+  if(AIs().length===0&&!S.monopoly){S.monopoly=true;log('Alle Konkurrenten sind vom Markt verschwunden. Du bist allein im Großkreis!','ok')}}
 function endDay(force){
   let lost=0;for(const o of S.orders)if(o.st==='run'){const m=o.loads.filter(l=>l.st==='open'||l.st==='sent').reduce((a,l)=>a+l.vol,0);if(m){lost+=m;S.sat=Math.max(0,S.sat-4)}}
   S.cash-=lost*50;S.st.pen+=lost*50;
   const own=S.trucks.filter(t=>!t.rent).reduce((a,t)=>a+VT[t.vt].d,0)+S.drivers.reduce((a,d)=>a+d.wage,0),ot=0,qc=Math.ceil(S.st.m3/150)*95,int=(S.cash<0?-S.cash*.09/365:0)+S.loan*.06/365,rep=Math.min(S.loan,3000),sf=S.src.filter(s=>s.own===0).reduce((a,s)=>a+SRCI[s.ty].fix,0),fix=Math.round(S.plants.length*900+own+(S.vet?60:0)+qc+int+sf);S.loan-=rep;S.cash-=rep;S.st.qc=qc;S.st.int=int;S.st.sf=sf;S.st.rep=rep;S.cash-=fix;
-  TOWNS.forEach((t,r)=>{const s=S.share[r];if(reachable(r))s[0]+=S.del[r]/(t.p*2+10)*.05*(.5+S.sat/100)*(has('qual')?1.25:1)+(has('lead')?.015:0);
-    for(let c=1;c<3;c++){if(S.mods['no'+c]===S.date)continue;const o=TOWNS[CO[c].town];s[c]+=.012*Math.max(.25,1-.3*S.weak[c])/(1+(Math.hypot(t.x-o.x,t.y-o.y)/250)**2)}
-    for(let c=0;c<3;c++)s[c]=Math.max(.02,s[c]);const sum=s.reduce((a,b)=>a+b,0);for(let c=0;c<3;c++)s[c]/=sum});
+  TOWNS.forEach((t,r)=>{const s=S.share[r];if(reachable(r))s[0]+=S.del[r]*(1+adEff('promo',r))/(t.p*2+10)*.05*(.5+S.sat/100)*(has('qual')?1.25:1)+(has('lead')?.015:0);
+    for(let c=1;c<NC;c++){if(S.cos[c].st!=='act'||S.mods['no'+c]===S.date||adOn('sport',r))continue;const dm=Math.min(...S.cos[c].pl.map(q=>Math.hypot(t.x-TOWNS[q].x,t.y-TOWNS[q].y)));s[c]+=.012*Math.max(.25,1-.3*S.weak[c])/(1+(dm/250)**2)}
+    for(let c=0;c<NC;c++)s[c]=coAlive(c)?Math.max(.02,s[c]):0;const sum=s.reduce((a,b)=>a+b,0);for(let c=0;c<NC;c++)s[c]/=sum});
+  coDay();conDay();
   for(const p of S.plants)if(p.build>=1)p.eff=Math.min(1,p.eff+.04);
   S.moral=clamp(S.moral+(ot>0?-4:1),0,100);polDirty=true;
-  const s=S.st,profit=s.rev+s.sale-s.mat-s.fuel-s.toll-s.pen-s.prod-fix,lead=TOWNS.filter((_,r)=>leader(r)===0).length;
+  const s=S.st,profit=s.rev+s.sale+(s.tsale||0)-s.mat-s.fuel-s.toll-s.pen-s.prod-(s.part||0)-(s.top||0)-fix,lead=TOWNS.filter((_,r)=>leader(r)===0).length;
   const ch=TOWNS.map((t,r)=>[t.n,S.share[r][0]-s.shares[r]]).filter(c=>Math.abs(c[1])>.004).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);
-  S.over=S.cash<-50000;const win=!S.won&&lead>=10;if(win)S.won=true;
+  S.over=S.cash<-50000;const win=!S.won&&lead>=Math.ceil(NT*.75);if(win)S.won=true;
   S.orders=[];S.trucks=S.trucks.filter(t=>!t.rent);for(const t of S.trucks){if(t.mvTo){t.pid=t.mvTo;t.mvTo=null}t.st='idle';t.load=null;t.path=null}for(const d of S.drivers){d.b=0;d.dm=0;d.v=0}
   S.sum={profit,fix,lost,s:{...s},win,lead,ch,ot};S.dayEnd=true;speed=0;sel=null;save();showEnd()}
 function showEnd(){const{profit,fix,lost,s,win,lead,ch,ot}=S.sum;const d=dateOf(S.date);
   $('#dlg').innerHTML=`<div class="in"><h2>${S.over?'Insolvenz':win?'Marktführer im Landkreis!':`Tagesbericht ${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`}</h2>
-  <p class="mut">${S.over?'Die Hausbank kündigt die Kreditlinie.':win?'Du führst in 10 von 13 Regionen. Du kannst weiterspielen.':`${s.m3} m³ geliefert · ${s.done} Aufträge · Marktführer in ${lead} von ${NT} Regionen`}</p>
-  <table><tr><td>Umsatz inkl. Zuschläge</td><td class="ok">${eur(s.rev)}</td></tr><tr><td>Materialverbrauch und Winterkosten</td><td>−${eur(s.mat)}</td></tr><tr><td>Diesel (${S.dp.toFixed(2)} €/l) und Verschleiß</td><td>−${eur(s.fuel)}</td></tr><tr><td>Lkw-Maut</td><td>−${eur(s.toll)}</td></tr>
+  <p class="mut">${S.over?'Die Hausbank kündigt die Kreditlinie.':win?`Du führst in ${lead} von ${NT} Regionen. Du kannst weiterspielen.`:`${s.m3} m³ geliefert · ${s.done} Aufträge · Marktführer in ${lead} von ${NT} Regionen`}</p>
+  <table><tr><td>Umsatz inkl. Zuschläge</td><td class="ok">${eur(s.rev)}</td></tr><tr><td>Materialverbrauch und Winterkosten</td><td>−${eur(s.mat)}</td></tr>${s.part||s.tsale||s.top?`<tr><td>Partnerwerke (ARGE und Fremdlieferung)</td><td>−${eur(s.part||0)}</td></tr><tr><td>Verkaufsverträge Rohstoffe</td><td class="ok">${eur(s.tsale||0)}</td></tr>${s.top?`<tr><td>Mindestabnahme nicht erreicht</td><td class="bad">−${eur(s.top)}</td></tr>`:''}`:''}<tr><td>Diesel (${S.dp.toFixed(2)} €/l) und Verschleiß</td><td>−${eur(s.fuel)}</td></tr><tr><td>Lkw-Maut</td><td>−${eur(s.toll)}</td></tr>
   <tr><td>Abzüge, Pannen, Entsorgung${lost?`, ${lost} m³ nicht geliefert`:''}</td><td class="bad">−${eur(s.pen)}</td></tr>${s.sale||s.prod?`<tr><td>Rohstoffwerke: Verkauf an Dritte</td><td class="ok">${eur(s.sale)}</td></tr><tr><td>Rohstoffwerke: Förderkosten und Betrieb</td><td>−${eur(s.prod+(s.sf||0))}</td></tr>`:''}<tr><td>Fixkosten: Werke, Fahrzeuge und Fahrer, Güteprüfung${s.int?`, Zinsen ${eur(s.int)}`:''}</td><td>−${eur(fix-(s.sf||0))}</td></tr>${s.rep?`<tr><td>Kredittilgung (Restschuld ${eur(S.loan)})</td><td>−${eur(s.rep)}</td></tr>`:''}
   <tr><td><b>Tagesergebnis</b></td><td><b class="${profit>=0?'ok':'bad'}">${eur(profit)}</b></td></tr><tr><td>Kasse</td><td><b>${eur(S.cash)}</b></td></tr><tr><td>Offene Forderungen</td><td>${eur(recvSum())}</td></tr></table>
   ${ch.length?`<p style="font-size:14px"><b>Marktanteile:</b> ${ch.map(c=>`${esc(c[0])} <span class="${c[1]>0?'ok':'bad'}">${c[1]>0?'+':''}${(c[1]*100).toFixed(1)}</span>`).join(' · ')}</p>`:''}
   <div class="btns">${S.over?'<button class="pri" data-a="reset">Neues Spiel</button>':'<button class="pri" data-a="next">Nächster Arbeitstag</button>'}</div></div>`;$('#modal').classList.add('show')}
-function nextDay(){S.date++;if(dateOf(S.date).getDay()===0){S.date++;log('Sonntag: Das Werk ruht.')}
+function nextDay(){if(S.pendEv&&S.cos[S.pendEv.d.c].st==='ins'){S.ev=S.pendEv;S.pendEv=null;setTimeout(showEvent,50)}else S.pendEv=null;S.date++;if(dateOf(S.date).getDay()===0){S.date++;log('Sonntag: Das Werk ruht.')}
+  if(S.adf)for(const k in S.adf){S.adf[k]*=.75;if(S.adf[k]<.02)delete S.adf[k]}if(S.ads)S.ads=S.ads.filter(a=>a.until>=S.date+1);
   S.t=360;S.dayEnd=false;S.wx=weather();resetSt();RCt=-1;S.road.ev=S.road.ev.filter(x=>x.k==='bau'||x.k==='ban');if(Math.random()<.5)newRoadworks();if(S.wx.t<=0)log(S.wx.snow?'Winterdienst im Einsatz: Schneeglätte bis etwa 11 Uhr':'Überfrierende Nässe: langsamer Verkehr bis etwa 9 Uhr','warn');S.haul={};for(const d of S.drivers)d.org=Math.min(1,d.org+.35);S.pend=S.pend.filter(x=>{if(x.ready>S.date)return true;if(plant(x.pid))S.trucks.push(mkTruck(x.pid,false,x.vt));log(`Neues Fahrzeug ${VT[x.vt].s} in ${TOWNS[plant(x.pid).town].n} geliefert. Fahrer zuteilen!`,'ok');return false});newCands();for(const p of S.plants){p.down=0;for(const d of S.inb)if(d.pid===p.id)p[d.k]=Math.min(p[d.k+'Cap'],p[d.k]+d.q)}S.inb=[];
   S.pc=clamp(S.pc+ri(-3,3),110,190);S.dp=Math.round(clamp(S.dp+rnd(-.05,.05),1.35,2.1)*100)/100;
   const pd=S.recv.filter(r=>r.due<=S.date).reduce((s,r)=>s+r.a,0);if(pd){S.cash+=pd;S.recv=S.recv.filter(r=>r.due>S.date);log(`Zahlungseingang: ${eur(pd)}`,'ok')}const d=dateOf(S.date);log(`${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}: ${S.wx.n}, ${S.wx.t} °C`);
@@ -580,13 +686,14 @@ const inbQ=(p,k)=>S.inb.filter(d=>d.pid===p.id&&d.k===k).reduce((a,d)=>a+d.q,0);
 function buy(p,k,auto){const b=BUY[k];
   if(k!=='adm'){const s=S.src.filter(s=>s.own===0&&s.ty===k&&s.stock>=b.q).sort((a,c)=>srcKm(a,p)-srcKm(c,p))[0];if(s){const km=srcKm(s,p),own=(S.haul[k]||0)+b.q<=haulCap(k),c=Math.round(b.q*km*(own?.05:.12));s.stock-=b.q;S.cash-=c;S.st.fuel+=c;if(own)S.haul[k]=(S.haul[k]||0)+b.q;
     S.inb.push({pid:p.id,k,q:b.q,eta:S.t+drv(km)+25});if(!auto)log(`${TOWNS[p.town].n}: ${b.l} aus ${s.n}${own?' (eigene Logistik)':' per Spedition'}`);return}}
+  const cn=k!=='adm'&&conOf(k);if(cn){const c=Math.round(b.q*cn.price);if(S.cash<c)return;S.cash-=c;cn.used+=b.q;S.inb.push({pid:p.id,k,q:b.q,eta:S.t+ri(25,40)});if(!auto)log(`${TOWNS[p.town].n}: ${b.l} aus Liefervertrag mit ${cn.n}`);return}
   const c=Math.round(b.c()*(has('kost')?.92:1));if(S.cash<c)return;S.cash-=c;S.inb.push({pid:p.id,k,q:b.q,eta:S.t+ri(40,70)*(S.mods.slow===S.date&&k==='cem'?2:1)});if(!auto)log(`${TOWNS[p.town].n}: ${b.l} bestellt`)}
 const PINV=[
  {id:'line',n:'Zweite Mischlinie',d:'Zwei Fahrzeuge gleichzeitig beladen',c:()=>90000,ok:p=>p.lines<2,f:p=>{p.lines=2}},
  {id:'silo',n:'Zementsilo +60 t',d:'Mehr Puffer für Engpässe',c:()=>25000,ok:p=>p.silos<3,f:p=>{p.silos++;p.cemCap+=60}}];
 
 // ===== Eingaben =====
-function act(a,v){
+function act(a,v){DIRTY=true;SK=a==='tab'||a==='zoom'?SK:'';
   if(a==='spd'){if(!S.dayEnd&&!S.ev){speed=+v;speed0=speed}}
   else if(a==='pause'){if(!S.dayEnd&&!S.ev){if(speed){speed0=speed;speed=0}else speed=speed0||1}}
   else if(a==='acc'){const o=order(+v);if(o)accept(o)}
@@ -616,9 +723,17 @@ function act(a,v){
     else if(v==='d')for(const d of S.drivers){d.xp=Math.max(d.xp,250);d.org=1}else if(v==='l'){for(const p of S.plants){p.cem=p.cemCap;p.agg=p.aggCap;p.adm=p.admCap}for(const s of S.src)if(s.own===0)s.stock=SRCI[s.ty].scap}
     else if(v==='v'){const d=mkDriver({xp:250});S.drivers.push(d);S.trucks.push(mkTruck(S.plants[0].id,false,'fm8',d.id))}
     if(v==='x'){$('#modal').classList.remove('show');if(!S.dayEnd&&!S.ev)speed=speed0||1}else{polDirty=true;log('Irgendwer hat an der Buchhaltung gedreht …','ok')}}
+  else if(a==='buyco'){const c=+v,p=coPrice(c);if(S.cos[c].st==='ins'&&S.cash>=p){S.cash-=p;coBuy(0,c);sel=null}}
+  else if(a==='offerp'){const[id,c,d]=v.split(':').map(Number),o=order(id);if(o)offerP(o,c,d)}
+  else if(a==='arge'){const[id,c,f]=v.split(':'),o=order(+id);if(o&&!o.part&&S.coop[+c])setPart(o,+c,+f)}
+  else if(a==='coop'){const c=+v;if(S.coop[c]){S.coop[c]=false;S.rel[c]=Math.max(0,S.rel[c]-8);log(`Kooperation mit ${CO[c].s} beendet`)}else if(S.rel[c]>=35&&S.inf>=15){S.inf-=15;S.coop[c]=true;S.rel[c]=Math.min(100,S.rel[c]+5);log(`Kooperationsvertrag mit ${CO[c].n}: ARGE und Fremdlieferungen möglich`,'ok')}}
+  else if(a==='mcon'){const s=S.src.find(x=>x.id===v);if(s)conBuy(s)}
+  else if(a==='scon'){const[id,c]=v.split(':'),s=S.src.find(x=>x.id===id);if(s&&s.own===0)conSell(s,+c)}
+  else if(a==='ccan'){const k=S.con.find(x=>x.id===+v);if(k){if(k.kind==='buy'){const f=Math.round(k.min*k.price*2);S.cash-=f;log(`Liefervertrag mit ${k.n} gekündigt, Abstand ${eur(f)}`)}else{S.rel[k.c]=Math.max(0,S.rel[k.c]-6);log(`Verkaufsvertrag an ${CO[k.c].s} gekündigt`)}S.con=S.con.filter(x=>x!==k)}}
+  else if(a==='mkt'){const[k,r]=v.split(':');doMk(k,+r)}
   else if(a==='autoBuy')S.autoBuy=!S.autoBuy;else if(a==='autoAcc')S.autoAcc=!S.autoAcc;
   else if(a==='tab')tab=tab===v?'':v;
-  else if(a==='sel'){const[k,id]=v.split(':');sel={k,id:+id};if(k==='p'){const p=plant(+id);cam.x=p.x;cam.y=p.y}if(k==='t'){const t=S.trucks.find(x=>x.id===+id),q=t&&tpos(t,0),p=t&&plant(t.pid);if(q){cam.x=q.x;cam.y=q.y}else if(p){cam.x=p.x;cam.y=p.y+30}}if(k==='s'){const s=S.src[+id];cam.x=s.x;cam.y=s.y}if(innerWidth<760)tab=''}
+  else if(a==='sel'){const[k,id]=v.split(':');sel={k,id:+id};if(k==='p'){const p=plant(+id);cam.x=p.x;cam.y=p.y}if(k==='t'){const t=S.trucks.find(x=>x.id===+id),q=t&&tpos(t,0),p=t&&plant(t.pid);if(q){cam.x=q.x;cam.y=q.y}else if(p){cam.x=p.x;cam.y=p.y+30}}if(k==='s'){const s=S.src[+id];cam.x=s.x;cam.y=s.y}if(k==='c'){const t=TOWNS[S.cos[+id].pl[0]];cam.x=t.x;cam.y=t.y}if(innerWidth<760)tab=''}
   else if(a==='desel')sel=null;
   else if(a==='mode'){mode=v;polDirty=true;if(v==='v')sel=null}
   else if(a==='zoom')zoomAt(innerWidth/2,innerHeight/2,+v);
@@ -642,10 +757,11 @@ function oCard(o){const T=TOWNS[o.town],p=plant(o.pid);
   if(o.st==='new'){const f=feas(o),e=est(o);return `<div class="card new"><h3><span>${esc(o.use)}</span><span class="${o.exp-S.t<8?'bad':'mut'}" style="font-weight:400;font-size:14px">noch ${o.exp-S.t} min</span></h3>
    <div class="meta"><span>${esc(o.cust)} · ${esc(T.n)}</span><b>${o.vol} m³ ${o.cls}</b><span>${CLS[o.cls].ex}</span><span>${METH[o.m].n}</span><span>ab <b>${hm(o.start)}</b> · ${o.loads.length} Ladungen</span><span>${o.km} km ab ${esc(TOWNS[p.town].n)}, Zone ${o.zone}</span></div>
    <div class="kv"><span>Preis je m³</span><span>${o.base} € + Zone ${o.pz} €${o.pw?` + Winter ${o.pw} €`:''} = <b>${o.price} €</b></span>${o.mm?`<span>Mindermengenzuschlag</span><span>${eur(o.mm)}</span>`:''}<span>Deckungsbeitrag ca.</span><span class="${e>0?'ok':'bad'}"><b>${eur(e)}</b></span><span>Zahlung</span><span>${o.pay?`Zahlungsziel ${o.pay} Tage`:'bar bei Lieferung'}</span><span>Machbarkeit</span><span class="${f.ok?'ok':'bad'}">${f.ok?`Ja · Entladeende ca. ${f.age} min nach Wasserzugabe`:f.age>maxAge()-3?`Entladeende erst nach ${f.age} min`:`Engpass ${hm(f.at)}: ${f.peak} nötig, ${f.a} im Dienst`}</span></div>
-   <div class="sub" style="margin:8px 0 0">Angebot abgeben (Zuschlagschance)</div><div class="btns" style="margin-top:4px">${[0,4,8].map(d=>`<button class="${d===4?'pri':''}" data-a="offer" data-v="${o.id}:${d}">${d?`−${d} €/m³`:'Listenpreis'} · ${Math.round(winP(o,d)*100)} %</button>`).join('')}</div>
+   ${o.far?`<p class="warn" style="font-size:14px;margin:6px 0 0">Außer Reichweite deiner Werke. Nur über ein Partnerwerk lieferbar, du behältst ${Math.round((1-PPF)*100)} % vom Umsatz.</p><div class="btns">${coops().map(c=>`<button class="pri" data-a="offerp" data-v="${o.id}:${c}:4">Mit ${CO[c].s} anbieten · −4 € · ${Math.round(winP(o,4)*90)} %</button>`).join('')||'<span class="mut">Kein Kooperationspartner.</span>'}</div>`:`<div class="sub" style="margin:8px 0 0">Angebot abgeben (Zuschlagschance)</div><div class="btns" style="margin-top:4px">${[0,4,8].map(d=>`<button class="${d===4?'pri':''}" data-a="offer" data-v="${o.id}:${d}">${d?`−${d} €/m³`:'Listenpreis'} · ${Math.round(winP(o,d)*100)} %</button>`).join('')}</div>${!f.ok&&coops().length?'<p class="mut" style="font-size:13px;margin:4px 0 0">Tipp: Nach dem Zuschlag kannst du Ladungen an einen Kooperationspartner abgeben.</p>':''}`}
    <div class="btns"><button data-a="dec" data-v="${o.id}">Ablehnen</button><button data-a="show" data-v="${o.id}">Karte</button></div></div>`}
-  const l=o.loads.find(x=>x.st==='open');return `<div class="card run"><h3><span>${esc(o.use)}</span><span class="mut" style="font-weight:400;font-size:14px">${esc(T.n)} · ${o.vol} m³ ${o.cls}</span></h3>
-   <div class="chips">${o.loads.filter(x=>x.st!=='x').map(x=>`<span class="chip ${x.st==='done'&&x.late>15?'late':x.st}">${hm(x.slot)} · ${x.vol} m³</span>`).join('')}</div>
+  const l=o.loads.find(x=>x.st==='open'&&x.p==null);return `<div class="card run"><h3><span>${esc(o.use)}</span><span class="mut" style="font-weight:400;font-size:14px">${esc(T.n)} · ${o.vol} m³ ${o.cls}</span></h3>
+   <div class="chips">${o.loads.filter(x=>x.st!=='x').map(x=>`<span class="chip ${x.st==='done'&&x.late>15?'late':x.st}" style="${x.p!=null?`box-shadow:inset 0 -3px 0 ${CO[x.p].c}`:''}">${hm(x.slot)} · ${x.vol} m³${x.p!=null?' · '+CO[x.p].s:''}</span>`).join('')}</div>
+   ${o.part?`<p class="mut" style="font-size:13px;margin:4px 0 0">${o.part.frac>=1?'Fremdlieferung':'ARGE'} mit ${CO[o.part.c].s}: Partner erhält ${o.part.pp} €/m³</p>`:o.loads.filter(x=>x.st==='open').length>=2&&coops().length?`<div class="btns">${coops().map(c=>`<button data-a="arge" data-v="${o.id}:${c}:.5" style="min-height:36px;font-size:13px">ARGE 50 % mit ${CO[c].s}</button><button data-a="arge" data-v="${o.id}:${c}:1" style="min-height:36px;font-size:13px">Rest an ${CO[c].s}</button>`).join('')}</div>`:''}
    <div class="btns"><span class="mut" style="font-size:14px;flex:1">${l?`Nächste Abfahrt ${hm(Math.max(S.t,ideal(o,l)))} · ${METH[o.m].n}`:'Alle Ladungen unterwegs'}</span><button data-a="show" data-v="${o.id}">Karte</button></div></div>`}
 const stars=d=>'★'.repeat(lvl(d))+'☆'.repeat(3-lvl(d));
 function tRow(tr){let d='';const sh=shiftOf(tr),dr=dOf(tr);if(tr.load){const o=order(tr.load.oid);if(o){d=esc(TOWNS[o.town].n+' · '+o.cust)+(tr.load.mixedAt?` · Wasserzugabe ${hm(tr.load.mixedAt)}`:'');if(tr.load.mixedAt&&['go','wait','pour'].includes(tr.st)){const a=S.t-tr.load.mixedAt;d+=` · Beton <span class="${a>maxAge()-15?'bad':a>maxAge()-30?'warn':''}">${a} min</span>`}}}
@@ -682,16 +798,22 @@ function srcCard(s){const I=SRCI[s.ty],own=s.own===0,pr=srcPrice(s),inf=s.own>0?
   <div class="kv"><span>Produkt</span><span>${I.n}</span><span>Förderleistung</span><span>${Math.round(s.cap*(own?s.lvl:1)).toLocaleString('de-DE')} t/Tag</span><span>Förderkosten</span><span>${I.cost} €/t (Markt ${s.ty==='cem'?S.pc:15} €/t)</span><span>Betriebskosten</span><span>${eur(I.fix)}/Tag</span><span>Entfernung</span><span>${near}</span>
   ${own?`<span>Lager</span><span>${Math.round(s.stock).toLocaleString('de-DE')} / ${I.scap.toLocaleString('de-DE')} t</span><span>Eigene Logistik</span><span>${haulCap(s.ty)} t/Tag, sonst Spedition</span>`:''}</div>
   ${own?`<div class="meter"><i style="width:${s.stock/I.scap*100}%"></i></div><div class="btns">${[.5,.75,1].map(l=>`<button class="${s.lvl===l?'pri':''}" data-a="slvl" data-v="${s.id}:${l}" style="min-height:38px">${l*100} %</button>`).join('')}</div>
-   <label class="tog"><input type="checkbox" data-a="ssell" data-v="${s.id}" ${s.sell?'checked':''}> Überschuss an Dritte verkaufen (${s.ty==='cem'?Math.round(I.sell*S.pc/138):I.sell} €/t)</label><p class="mut" style="font-size:13px;margin:0">Deine Werke beziehen automatisch von hier. Für den Transport brauchst du ${s.ty==='cem'?'Silozüge':'Sattelkipper'} mit Fahrer, sonst fährt eine Spedition (teurer).</p>`
-   :`<p style="font-size:14px">${s.own>0?`Übernahme von ${CO[s.own].n}: schwächt deren Wachstum dauerhaft.`:'Der Eigentümer verkauft.'}</p><div class="btns"><button class="pri" data-a="bsrc" data-v="${s.id}" ${S.cash>=pr&&S.inf>=inf?'':'disabled'}>${s.own>0?'Übernehmen':'Kaufen'} · ${eur(pr)}${inf?` + ${inf} Einfluss`:''}</button></div>${S.cash<pr?'<p class="mut" style="font-size:13px;margin:6px 0 0">Tipp: Entscheidung „Investitionskredit“.</p>':''}`}</div>`}
-function regCard(r){const T=TOWNS[r],s=S.share[r],rm=reachMin(r),ld=leader(r),ad=DEC.find(d=>d.id==='ads'),ai=dv(ad.inf),pl=S.plants.find(p=>p.town===r),cp=CO.findIndex((c,i)=>i&&c.town===r);
-  return `<div class="share">${s.map((v,i)=>`<i style="width:${v*100}%;background:${CO[i].c}"></i>`).join('')}</div>
-  <div class="kv">${s.map((v,i)=>`<span>${CO[i].n}</span><span style="color:${CO[i].c}"><b>${pct(v)}</b></span>`).join('')}<span>Einwohner</span><span>${(T.p*1000).toLocaleString('de-DE')}</span><span>Fahrzeit ab eigenem Werk</span><span class="${rm<=maxAge()-35?'ok':'bad'}">${rm>500?'–':rm+' min'}${rm>maxAge()-35?' · außer Reichweite':''}</span><span>Marktführer</span><span style="color:${CO[ld].c}">${CO[ld].n}</span></div>
+   <label class="tog"><input type="checkbox" data-a="ssell" data-v="${s.id}" ${s.sell?'checked':''}> Überschuss an Dritte verkaufen (${s.ty==='cem'?Math.round(I.sell*S.pc/138):I.sell} €/t)</label><p class="mut" style="font-size:13px;margin:0">Deine Werke beziehen automatisch von hier. Für den Transport brauchst du ${s.ty==='cem'?'Silozüge':'Sattelkipper'} mit Fahrer, sonst fährt eine Spedition (teurer).</p>${tradeSell(s)}`
+   :`<p style="font-size:14px">${s.own>0?`Übernahme von ${CO[s.own].n}: schwächt deren Wachstum dauerhaft.`:'Der Eigentümer verkauft.'}</p><div class="btns"><button class="pri" data-a="bsrc" data-v="${s.id}" ${S.cash>=pr&&S.inf>=inf?'':'disabled'}>${s.own>0?'Übernehmen':'Kaufen'} · ${eur(pr)}${inf?` + ${inf} Einfluss`:''}</button></div>${S.cash<pr?'<p class="mut" style="font-size:13px;margin:6px 0 0">Tipp: Entscheidung „Investitionskredit“.</p>':''}${tradeBuy(s)}`}</div>`}
+function tradeBuy(s){const k=S.con.find(x=>x.kind==='buy'&&x.src===s.id&&x.until>=S.date),other=conOf(s.ty),ok=s.own<0||(S.coop[s.own]&&S.rel[s.own]>=40),price=Math.round(mkt(s.ty)*(s.own<0?.88:.92)*10)/10;
+  return `<div class="sub">Liefervertrag</div>${k?`<p style="font-size:14px">Aktiv bis ${DOW[dateOf(k.until).getDay()]}: ${k.price} €/t, Mindestabnahme ${k.min} t/Tag. Lieferung in 25–40 min.</p><button data-a="ccan" data-v="${k.id}">Kündigen · Abstand ${eur(k.min*k.price*2)}</button>`:other?`<p class="mut" style="font-size:14px">Du hast schon einen ${SRCI[s.ty].n}-Vertrag mit ${esc(other.n)}.</p>`:ok?`<p style="font-size:14px">14 Tage zu ${price} €/t statt ${mkt(s.ty)} €/t. Mindestabnahme ${MINQ[s.ty]} t pro Tag, sonst 50 % des Fehlbetrags.</p><button class="pri" data-a="mcon" data-v="${s.id}">Vertrag schließen</button>`:`<p class="mut" style="font-size:14px">${CO[s.own].s} liefert nur Kooperationspartnern (Beziehung ab 40).</p>`}`}
+function tradeSell(s){const cs=AIs();if(!cs.length)return'';const ks=S.con.filter(x=>x.kind==='sell'&&x.src===s.id);const q=s.ty==='cem'?120:300,pr=Math.round(SRCI[s.ty].sell*(s.ty==='cem'?S.pc/138:1)*1.08*10)/10;
+  return `<div class="sub">Verkaufsverträge</div>${ks.map(k=>`<p style="font-size:14px">${CO[k.c].s}: ${k.q} t/Tag zu ${k.price} €/t bis ${DOW[dateOf(k.until).getDay()]} <button data-a="ccan" data-v="${k.id}" style="min-height:32px;font-size:13px">Kündigen</button></p>`).join('')}<div class="btns">${cs.filter(c=>!ks.some(k=>k.c===c)).map(c=>`<button data-a="scon" data-v="${s.id}:${c}" style="min-height:38px;font-size:13px">${q} t/Tag an ${CO[c].s} · ${pr} €/t · ${Math.round(sellP(s,c)*100)} %</button>`).join('')}</div>`}
+function regCard(r){const T=TOWNS[r],s=S.share[r],rm=reachMin(r),ld=leader(r),pl=S.plants.find(p=>p.town===r),cp=CO.findIndex((c,i)=>i&&S.cos[i].st!=='gone'&&S.cos[i].pl.includes(r));
+  return `<div class="share">${s.map((v,i)=>v<=0?'':`<i style="width:${v*100}%;background:${CO[i].c}"></i>`).join('')}</div>
+  <div class="kv">${s.map((v,i)=>v<=0?'':`<span>${CO[i].n}</span><span style="color:${CO[i].c}"><b>${pct(v)}</b></span>`).join('')}<span>Einwohner</span><span>${(T.p*1000).toLocaleString('de-DE')}</span><span>Fahrzeit ab eigenem Werk</span><span class="${rm<=maxAge()-35?'ok':'bad'}">${rm>500?'–':rm+' min'}${rm>maxAge()-35?' · außer Reichweite':''}</span><span>Marktführer</span><span style="color:${CO[ld].c}">${CO[ld].n}</span></div>
   ${cp>0?`<p class="mut" style="font-size:14px;margin:4px 0">Hier steht das Werk von ${CO[cp].n}.</p>`:''}
-  <div class="btns"><button data-a="decide" data-v="ads:${r}" ${S.inf>=ai&&S.cash>=5000?'':'disabled'}>Werbekampagne · ${ai} Einfluss + 5.000 €</button>
+  <div class="sub">Marketing in ${esc(T.n)}</div>${MK.filter(m=>!m.all).map(m=>{const inf=mkInf(m),f=adFat(m.id,r),on=m.days&&adOn(m.id,r),g=m.steal?stealGain(r,m.steal*(1-f)):0;return `<div class="tech"><div><b>${m.n}</b>${on?' <span class="ok">läuft</span>':''}<p>${m.steal?`+${(g*100).toFixed(1)} Prozentpunkte jetzt`:m.d}${f>.02?` · <span class="warn">Wirkung ${Math.round((1-f)*100)} %</span>`:''}</p><p>${m.c?eur(m.c):'keine Kosten'}${inf?` · ${inf} Einfluss`:''}</p></div><button data-a="mkt" data-v="${m.id}:${r}" ${S.cash>=m.c&&S.inf>=inf&&!on?'':'disabled'} style="min-height:38px">Starten</button></div>`}).join('')}
+  <p class="mut" style="font-size:13px;margin:6px 0">Anzeige und Radio holen Anteile von der Konkurrenz und bringen wenig, wenn du schon führst. Dann helfen Werbung für mehr Anfragen, das Frühstück für bessere Zuschlagschancen oder Sponsoring zum Halten. Wiederholungen nutzen sich ab und erholen sich über die Tage.</p>
+  <div class="btns">
   ${pl?`<button data-a="sel" data-v="p:${pl.id}">Werk öffnen</button>`:cp>0?'':`<button data-a="build" data-v="${r}" ${has('exp')&&S.cash>=220000?'':'disabled'} title="${has('exp')?'':'Strategieziel Expansion nötig'}">Satellitenwerk · 220.000 €</button>`}</div>
   ${pl||cp>0||has('exp')?'':'<p class="mut" style="font-size:13px;margin:6px 0 0">Satellitenwerke brauchen das Strategieziel „Expansion“.</p>'}`}
-const TITLE={units:'Fahrzeuge & Fahrer',focus:'Strategiebaum',tech:'Entwicklung',dec:'Entscheidungen',orders:'Aufträge & Disposition',plants:'Werke & Rohstoffe',help:'Lagebesprechung'};
+const TITLE={trade:'Handel & Kooperationen',units:'Fahrzeuge & Fahrer',focus:'Strategiebaum',tech:'Entwicklung',dec:'Entscheidungen',orders:'Aufträge & Disposition',plants:'Werke & Rohstoffe',help:'Lagebesprechung'};
 function alerts(){const a=[];const nn=S.orders.filter(o=>o.st==='new').length;
   if(nn)a.push(['orders',`${nn} neue Anfrage${nn>1?'n':''}`,'']);
   if(!S.focus&&FOCUS.some(f=>fState(f)==='av'))a.push(['focus','Kein Strategieziel','']);
@@ -699,6 +821,7 @@ function alerts(){const a=[];const nn=S.orders.filter(o=>o.st==='new').length;
   for(const p of S.plants)if(p.build>=1){const{base}=need(p.id),cap=capArr(p.id),k=base.findIndex((v,i)=>v>cap[i]&&360+i*15>=S.t);if(k>=0){a.push(['plants',`Engpass ${TOWNS[p.town].n} ${hm(360+k*15)}`,'red']);break}}
   for(const p of S.plants)if(p.build>=1&&!S.autoBuy&&p.cem<p.cemCap*.25){a.push(['plants','Zement knapp','red']);break}
   const cl=S.road.ev.filter(x=>evOn(x)&&x.cl).length,tj=S.road.ev.filter(x=>evOn(x)&&!x.cl).length;if(cl)a.push(['mode','v',`${cl} Sperrung${cl>1?'en':''}`,'red']);else if(tj>1)a.push(['mode','v',`${tj} Verkehrsmeldungen`,'']);if(icy()>1)a.push(['mode','v','Glätte','red']);
+  for(let c=1;c<NC;c++)if(S.cos[c].st==='ins')a.push(['sel','c:'+c,`${CO[c].s} insolvent: übernehmen?`,'grn']);
   const nd=S.trucks.filter(t=>!t.rent&&!dOf(t)).length;if(nd)a.push(['units',`${nd} Fahrzeug${nd>1?'e':''} ohne Fahrer`,'red']);
   if(S.inf>=40)a.push(['dec','Einfluss verfügbar','grn']);if(S.moral<40)a.push(['dec','Moral niedrig','red']);return a}
 function ui(){
@@ -723,6 +846,11 @@ function ui(){
       h=`<label class="tog"><input type="checkbox" data-a="autoAcc" ${S.autoAcc?'checked':''}> Machbare, profitable Anfragen automatisch annehmen</label><p class="mut" style="font-size:13px;margin:0 0 6px">Die Disposition schickt die Fahrmischer selbst zur richtigen Zeit los.</p>
       <div class="sub">Anfragen</div>${nw.map(oCard).join('')||'<div class="empty">Keine offenen Anfragen.</div>'}<div class="sub">In Ausführung</div>${rn.map(oCard).join('')||'<div class="empty">Keine laufenden Aufträge.</div>'}`}
     else if(tab==='units')h=fleetPanel();
+    else if(tab==='trade')h=`<p class="mut" style="font-size:14px">Kooperationen erlauben Liefergemeinschaften (ARGE) und Fremdlieferungen über Partnerwerke, auch außerhalb deiner Reichweite. Lieferverträge sichern Rohstoffe zum Vorzugspreis. Absprachen über Preise oder Gebiete gibt es nicht, die wären verboten.</p>
+      <div class="sub">Betonwerke</div>${CO.map((C,c)=>c&&S.cos[c].st!=='gone'?`<div class="tr"><span class="dot" style="background:${C.c}"></span><div><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(C.n)}</b><span class="${S.rel[c]<35?'bad':'ok'}">Beziehung ${Math.round(S.rel[c])}</span></div><div class="meter"><i style="width:${S.rel[c]}%;background:${S.rel[c]<35?'var(--bad)':'var(--ok)'}"></i></div>
+        <div class="btns" style="margin-top:2px">${S.cos[c].st==='ins'?'<span class="bad">insolvent</span>':`<button data-a="coop" data-v="${c}" ${S.coop[c]||(S.rel[c]>=35&&S.inf>=15)?'':'disabled'} style="min-height:36px;font-size:13px">${S.coop[c]?'Kooperation beenden':'Kooperation · 15 Einfluss'}</button>`}<button data-a="sel" data-v="c:${c}" style="min-height:36px;font-size:13px">Firma</button></div></div></div>`:'').join('')}
+      <div class="sub">Aktive Verträge</div>${S.con.filter(k=>k.until>=S.date).map(k=>`<div class="tr"><span class="dot" style="background:${k.kind==='buy'?'#6fa3d6':'var(--ok)'}"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>${k.kind==='buy'?`<b>Einkauf</b> ${esc(k.n)}: ${k.price} €/t, mind. ${k.min} t/Tag`:`<b>Verkauf</b> an ${CO[k.c].s} aus ${esc(k.n)}: ${k.q} t/Tag zu ${k.price} €/t`}<br><span class="mut">bis ${DOW[dateOf(k.until).getDay()]} ${dateOf(k.until).getDate()}. ${MON[dateOf(k.until).getMonth()]}</span></span><button data-a="ccan" data-v="${k.id}" style="min-height:34px;font-size:13px;flex:none">Kündigen</button></div></div>`).join('')||'<p class="mut">Keine Verträge.</p>'}
+      <div class="sub">Rohstoffwerke</div>${S.src.map((s,i)=>`<div class="tr"><span class="dot" style="background:${s.own<0?'#ddd':CO[s.own].c}"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${esc(s.n)}</b> <span class="mut">${s.own===0?'eigenes Werk':s.own<0?'unabhängig':CO[s.own].s}</span></span><button data-a="sel" data-v="s:${i}" style="min-height:34px;font-size:13px;flex:none">Handeln</button></div></div>`).join('')}`;
     else if(tab==='plants')h=S.plants.map(p=>`<div class="card ${p.build<1?'':'run'}"><h3><span>Werk ${esc(TOWNS[p.town].n)}</span><button data-a="sel" data-v="p:${p.id}" style="min-height:36px">Öffnen</button></h3>${p.build<1?`<span class="mut">Im Bau · ${pct(p.build)}</span>`:demand(p.id)}</div>`).join('')+`<div class="sub">Rohstoffwerke</div>${S.src.map(s=>`<div class="tr"><span class="dot" style="background:${s.own<0?'#ddd':CO[s.own].c}"></span><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b>${esc(s.n)}</b><br><span class="mut">${s.own===0?`Eigen · Lager ${Math.round(s.stock).toLocaleString('de-DE')} t`:s.own>0?CO[s.own].n:'Unabhängig, zu verkaufen'}</span></span><button data-a="sel" data-v="s:${S.src.indexOf(s)}" style="min-height:36px">Öffnen</button></div></div>`).join('')}<div class="sub">Fuhrpark</div>${S.trucks.map(tRow).join('')}<div class="sub">Meldungen</div>${S.log.slice(0,12).map(l=>`<div class="${l.c}" style="font-size:14px;padding:3px 0;border-bottom:1px dashed var(--ln)"><span class="mut">${hm(l.t)}</span> ${esc(l.m)}</div>`).join('')}`;
     else h=`<p>Du führst die <b>Waldauer Transportbeton</b> im Landkreis Waldau. Zwei Konkurrenten teilen sich den Markt mit dir. Die Karte färbt jede Region in der Farbe ihres Marktführers.</p>
       <p><b>Dein Job ist die Strategie.</b> Bauunternehmen holen Angebote bei mehreren Werken ein. Gib ein Angebot ab: Mit Nachlass steigt die Zuschlagschance. Jede Anfrage zeigt Deckungsbeitrag, Zahlungsziel und ob deine Flotte sie schafft. Die Disposition schickt die Fahrmischer dann selbst los.</p>
@@ -731,7 +859,10 @@ function ui(){
       <p>Pünktliche Lieferungen steigern deinen Marktanteil in der Region. Werbekampagnen kosten Einfluss. Ereignisse verlangen Entscheidungen. Wochenenden: samstags bis 14 Uhr, sonntags ruht das Werk.</p>
       <p><b>Verkehr:</b> Das Netz hat die Autobahn A 76 (blau, schnell, Anschlussstellen), Bundesstraßen (gelb), Landstraßen (weiß), Kreisstraßen, Gemeindestraßen zwischen den Dörfern und die Ortsumgehung von Waldstadt. Über den Fluss führen nur vier Brücken. Maut fällt nur auf Autobahn und Bundesstraßen an. Morgens 7–9 und nachmittags 16–18 Uhr staut es sich in und um die großen Orte. Baustellen, Unfälle, Schwertransporte und Glätte ändern die Fahrzeiten, Sperrungen erzwingen Umleitungen. Mit Telematik wählen die Fahrer die gerade schnellste Route. Kartenmodus „Verkehr“ zeigt die Lage.</p>
       <p><b>Fahrzeuge und Fahrer:</b> Kaufe Fahrmischer (8 oder 10 m³, mit Förderband), Betonpumpen, Kipper und Silozüge. Stelle Fahrer ein und teile sie den Fahrzeugen zu. Fahrer haben Früh- oder Spätschicht, sammeln Erfahrung, haben eine Eigenschaft und ermüden. Jedes Fahrzeug fährt als Kachel über die Karte. <b>Rohstoffe:</b> Kies-, Sand- und Zementwerke auf der Karte kannst du kaufen oder Konkurrenten abnehmen. Sie beliefern deine Werke günstiger und verkaufen Überschuss.</p>
-      <p><b>Ziel:</b> Marktführer in 10 von 13 Regionen. Unter −50.000 € droht die Insolvenz.</p><p class="mut">Tasten: Leertaste pausiert, 1–5 ändert die Geschwindigkeit. Alle Firmen, Orte und Preise sind erfunden.</p><div class="btns"><button data-a="reset">Neues Spiel</button></div>`;
+      <p><b>Marketing:</b> Tippe eine Region an. Anzeige und Radiospot holen Anteile von der Konkurrenz, Fahrzeugwerbung bringt mehr Anfragen, das Bauunternehmer-Frühstück bessere Zuschlagschancen, der Einführungsrabatt bindet Kunden, Sponsoring schützt deine Anteile. Wiederholungen nutzen sich ab.</p>
+      <p><b>Handel:</b> Unter „Handel“ schließt du Kooperationen mit anderen Betonwerken (ab Beziehung 35). Partner liefern in Liefergemeinschaften (ARGE) die Hälfte der Ladungen oder übernehmen Aufträge komplett, auch außerhalb deiner Reichweite. Mit Kies- und Zementwerken schließt du Lieferverträge zum Vorzugspreis, aus eigenen Rohstoffwerken verkaufst du an Konkurrenten.</p>
+      <p><b>Insolvenzen:</b> Verliert eine Firma in allen Regionen die Marktführung, geht sie pleite. Drei Tage lang kannst du sie aufkaufen, mit Werken, Kunden und Rohstoffwerken. Die KI-Konkurrenten bieten mit. Kauft niemand, verschwindet die Firma vom Markt.</p>
+      <p><b>Ziel:</b> Marktführer in ${Math.ceil(NT*.75)} von ${NT} Regionen. Unter −50.000 € droht die Insolvenz.</p><p class="mut">Tasten: Leertaste pausiert, 1–5 ändert die Geschwindigkeit. Alle Firmen, Orte und Preise sind erfunden.</p><div class="btns"><button data-a="reset">Neues Spiel</button></div>`;
     setH($('#pB'),h)}
   let h='';const X=`<button class="x" data-a="desel" aria-label="Schließen">×</button>`;
   if(sel&&sel.k==='o'){const o=order(sel.id);if(o&&o.st!=='done')h=`<h3><span>Baustelle</span>${X}</h3>`+oCard(o);else sel=null}
@@ -741,25 +872,25 @@ function ui(){
   else if(sel&&sel.k==='r')h=`<h3><span>Region ${esc(TOWNS[sel.id].n)}</span>${X}</h3>`+regCard(sel.id);
   else if(sel&&sel.k==='ev'){const x=S.road.ev.find(q=>q.id===sel.id);if(x)h=`<h3><span>${EVK[x.k][0]}</span>${X}</h3><p>${esc(evDesc(x))}</p><p class="mut">${evEnd(x)}. ${x.cl?'Fahrzeuge fahren automatisch eine Umleitung.':has('tel')?'Telematik leitet um, wenn ein Umweg schneller ist.':'Ohne Telematik nehmen die Fahrer trotzdem die gewohnte Strecke.'}</p>`;else sel=null}
   else if(!tab&&mode==='v'&&!sel){const ev=S.road.ev.filter(evOn);h=`<h3><span>Verkehrslage ${hm(S.t)}</span></h3><div class="kv"><span>Berufsverkehr</span><span>${rush(S.t)>.8?'<span class="bad">Hauptverkehrszeit</span>':rush(S.t)>.4?'<span class="warn">zunehmend</span>':'ruhig'}</span><span>Straßenzustand</span><span>${icy()>1?`<span class="bad">Glätte, +${Math.round((icy()-1)*100)} %</span>`:'normal'}</span><span>Routenwahl</span><span>${has('tel')?'Telematik, verkehrsabhängig':'gewohnte Strecke'}</span></div>${ev.map(x=>`<div class="tr"><span class="dot" style="background:${EVK[x.k][1]}"></span><div><b>${EVK[x.k][0]}</b> · ${esc(evDesc(x))}<div class="mut">${evEnd(x)}</div></div></div>`).join('')||'<p class="mut">Keine Meldungen.</p>'}<p class="mut" style="font-size:13px;margin:8px 0 0">Linienfarbe: grün frei, gelb dicht, rot Stau, schwarz gesperrt.</p>`}
-  else if(sel&&sel.k==='c')h=`<h3><span style="color:${CO[sel.id].c}">${esc(CO[sel.id].n)}</span>${X}</h3><p>Werk in ${esc(TOWNS[CO[sel.id].town].n)}. Führt in ${TOWNS.filter((_,r)=>leader(r)===sel.id).length} Regionen.</p>`;
+  else if(sel&&sel.k==='c'){const c=sel.id,C=S.cos[c],p=coPrice(c),left=3-(S.date-C.d);h=`<h3><span style="color:${CO[c].c}">${esc(CO[c].n)}</span>${X}</h3><div class="kv"><span>Status</span><span class="${C.st==='ins'?'bad':''}">${C.st==='ins'?`Insolvent, noch ${left} Tag${left>1?'e':''}`:C.st==='gone'?'Aufgelöst':'Aktiv'}</span><span>Werke</span><span>${C.pl.map(q=>esc(TOWNS[q].n)).join(', ')}</span><span>Marktführer in</span><span>${TOWNS.filter((_,r)=>leader(r)===c).length} Regionen</span><span>Rohstoffwerke</span><span>${S.src.filter(s=>s.own===c).length}</span><span>Beziehung</span><span>${Math.round(S.rel[c])} / 100${S.coop[c]?' · <span class="ok">Kooperationspartner</span>':''}</span></div><div class="meter"><i style="width:${S.rel[c]}%;background:${S.rel[c]<35?'var(--bad)':'var(--ok)'}"></i></div>${C.st==='act'?`<div class="btns"><button data-a="coop" data-v="${c}" ${S.coop[c]||(S.rel[c]>=35&&S.inf>=15)?'':'disabled'}>${S.coop[c]?'Kooperation beenden':'Kooperationsvertrag · 15 Einfluss'}</button></div>${S.coop[c]?'':'<p class="mut" style="font-size:13px;margin:4px 0">Ab Beziehung 35. Kooperationspartner liefern für dich in ARGE oder komplett und führen keinen Preiskampf gegen dich.</p>'}`:''}${C.st==='ins'?`<p style="font-size:14px">Übernimm Werke, Kundenstamm und Rohstoffwerke, bevor ein Konkurrent zuschlägt.</p><div class="btns"><button class="pri" data-a="buyco" data-v="${c}" ${S.cash>=p?'':'disabled'}>Übernehmen · ${eur(p)}</button></div>`:'<p class="mut" style="font-size:14px">Verliert eine Firma die Marktführung in allen Regionen, geht sie insolvent.</p>'}`}
   else if(!tab){const o=S.orders.find(o=>o.st==='new');if(o)h=`<h3><span>Neue Anfrage</span><span class="mut" style="font-size:14px;font-weight:400">${S.orders.filter(o=>o.st==='new').length} offen</span></h3>`+oCard(o)}
   const se=$('#sel');se.classList.toggle('show',!!h);setH(se,h)}
 
 // ===== Karte =====
-const cv=$('#map'),cx=cv.getContext('2d');let cw=0,ch=0,dpr=1;const cam={x:600,y:400,z:1};
-function resize(){dpr=Math.min(2,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr}
-function fit(){if(cw<760){cam.z=.9;cam.x=560;cam.y=420;return}const l=84;cam.z=clamp(Math.min((cw-l)/MW,(ch-60)/MH)*1.05,.3,3);cam.x=MW/2-l/2/cam.z;cam.y=MH/2-20/cam.z}
+const cv=$('#map'),mcx=cv.getContext('2d'),stc=document.createElement('canvas'),stx=stc.getContext('2d');let cx=mcx,cw=0,ch=0,dpr=1,SK='',SR='',SC=[0,0],STt=0,SV=0,DIRTY=true;const cam={x:600,y:400,z:1};
+function resize(){dpr=Math.min(2,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=stc.width=cw*dpr;cv.height=stc.height=ch*dpr;SK='';DIRTY=true}
+function fit(){if(cw<760){cam.z=.8;cam.x=960;cam.y=670;return}const l=84;cam.z=clamp(Math.min((cw-l)/MW,(ch-60)/MH)*1.05,.2,3);cam.x=MW/2-l/2/cam.z;cam.y=MH/2-20/cam.z}
 addEventListener('resize',()=>{resize()});resize();fit();
 const P=(x,y)=>[(x-cam.x)*cam.z+cw/2,(y-cam.y)*cam.z+ch/2],toW=(sx,sy)=>[(sx-cw/2)/cam.z+cam.x,(sy-ch/2)/cam.z+cam.y];
-function zoomAt(sx,sy,f){const[a,b]=toW(sx,sy);cam.z=clamp(cam.z*f,.3,8);const[c,d]=toW(sx,sy);cam.x=clamp(cam.x+a-c,0,MW);cam.y=clamp(cam.y+b-d,0,MH)}
+function zoomAt(sx,sy,f){const[a,b]=toW(sx,sy);cam.z=clamp(cam.z*f,.2,8);const[c,d]=toW(sx,sy);cam.x=clamp(cam.x+a-c,0,MW);cam.y=clamp(cam.y+b-d,0,MH)}
 // Gelände (einmalig)
-const ter=document.createElement('canvas');ter.width=MW;ter.height=MH;{const g=ter.getContext('2d'),id=g.createImageData(MW,MH),D=id.data;
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const f=fbm(x/80,y/80),hl=fbm(x/140+20,y/140),i=(y*MW+x)*4;let r=196,gg=192,b=150;
+const TS2=2,TW2=MW/TS2,TH2=MH/TS2,ter=document.createElement('canvas');ter.width=TW2;ter.height=TH2;{const g=ter.getContext('2d'),id=g.createImageData(TW2,TH2),D=id.data;
+  for(let y=0;y<TH2;y++)for(let x=0;x<TW2;x++){const wx=x*TS2,wy=y*TS2,f=fbm(wx/80,wy/80),hl=fbm(wx/140+20,wy/140),i=(y*TW2+x)*4;let r=196,gg=192,b=150;
     if(f>.6){const k=(f-.6)*2.5;r=120-k*40;gg=150-k*30;b=92-k*20}else if(hl>.62){const k=(hl-.62)*3;r=206-k*20;gg=186-k*30;b=140-k*30}
-    const n=(hh(x,y)-.5)*8;D[i]=r+n;D[i+1]=gg+n;D[i+2]=b+n;D[i+3]=255}g.putImageData(id,0,0);
+    const n=(hh(x,y)-.5)*8;D[i]=r+n;D[i+1]=gg+n;D[i+2]=b+n;D[i+3]=255}g.putImageData(id,0,0);g.scale(1/TS2,1/TS2);
   g.lineCap='round';g.lineJoin='round';const riv=()=>{g.beginPath();RIVER.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
-  g.strokeStyle='#5f8fb3';g.lineWidth=11;riv();g.stroke();g.strokeStyle='#79a9cb';g.lineWidth=6;riv();g.stroke();
-  g.fillStyle='#6d9fc2';g.beginPath();g.ellipse(170,670,60,32,.3,0,7);g.fill();g.beginPath();g.ellipse(980,280,34,20,-.4,0,7);g.fill()}
+  g.strokeStyle='#5f8fb3';g.lineWidth=15;riv();g.stroke();g.strokeStyle='#79a9cb';g.lineWidth=9;riv();g.stroke();
+  g.fillStyle='#6d9fc2';for(const[x,y,a,b,r]of LAKES){g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()}}
 const pol=document.createElement('canvas');pol.width=GW;pol.height=GH;const bord=document.createElement('canvas');bord.width=MW;bord.height=MH;
 function hexA(h,a){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255,a]}
 function rebuildPol(){const g=pol.getContext('2d'),id=g.createImageData(GW,GH),D=id.data;const col=TOWNS.map((t,r)=>{
@@ -785,7 +916,7 @@ function tap(sx,sy){const[wx,wy]=toW(sx,sy);
   for(let i=HIT.length-1;i>=0;i--){const b=HIT[i];if(sx>=b[0]&&sx<=b[0]+b[2]&&sy>=b[1]&&sy<=b[1]+b[3]){sel={k:'t',id:b[4]};ui();return}}
   for(const s of S.src){const[px,py]=P(s.x,s.y);if(Math.hypot(px-sx,py-sy)<18){sel={k:'s',id:S.src.indexOf(s)};ui();return}}
   for(const p of S.plants){const[px,py]=P(p.x,p.y);if(Math.hypot(px-sx,py-sy)<20){sel={k:'p',id:p.id};ui();return}}
-  for(let c=1;c<3;c++){const t=TOWNS[CO[c].town],[px,py]=P(t.x+26,t.y-16);if(Math.hypot(px-sx,py-sy)<18){sel={k:'c',id:c};ui();return}}
+  for(let c=1;c<NC;c++){if(S.cos[c].st==='gone')continue;for(const q of S.cos[c].pl){const t=TOWNS[q],[px,py]=P(t.x+26,t.y-16);if(Math.hypot(px-sx,py-sy)<18){sel={k:'c',id:c};ui();return}}}
   const r=regAt(wx,wy);sel=r>=0?{k:'r',id:r}:null;ui()}
 function tpos(tr,fr){if((tr.st==='go'||tr.st==='back'||tr.st==='move')&&tr.path){let pts=tr.path;if(tr.st==='back')pts=pts.slice().reverse();const p=clamp(1-(tr.tl-fr)/tr.tt,0,1);
     let L=0;const sg=[];for(let k=1;k<pts.length;k++){const l=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);sg.push(l);L+=l}let d=p*L,k=0;while(k<sg.length-1&&d>sg[k]){d-=sg[k];k++}
@@ -802,7 +933,7 @@ const offP=(sp,d)=>sp.map((p,i)=>{const a=sp[Math.max(0,i-1)],b=sp[Math.min(sp.l
 const lineS=sp=>{cx.beginPath();sp.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y))};
 function alongFrom(e,n,dist){let pts=e.a===n?e.pts:e.pts.slice().reverse(),d=0;for(let k=1;k<pts.length;k++){const l=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);if(d+l>=dist){const f=(dist-d)/l;return[pts[k-1][0]+(pts[k][0]-pts[k-1][0])*f,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*f]}d+=l}return pts[pts.length-1]}
 const rivD=(x,y)=>{let m=1e9;for(let j=1;j<RIVER.length;j++){const[a,b]=RIVER[j-1],[c,d]=RIVER[j],dx=c-a,dy=d-b,t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);m=Math.min(m,Math.hypot(x-a-dx*t,y-b-dy*t))}return m};
-const inLake=(x,y)=>((x-170)/66)**2+((y-670)/38)**2<1||((x-980)/40)**2+((y-280)/26)**2<1;
+const inLake=(x,y)=>LAKES.some(([a,b,rx,ry])=>((x-a)/(rx+6))**2+((y-b)/(ry+6))**2<1);
 const FPAL=['#8f7d58','#a08d63','#87985a','#7a9152','#b2a57a','#94a06a','#9a8a60'];
 function drawFields(){const z=cam.z;if(z<1.4)return;const C=22,[x0,y0]=toW(0,0),[x1,y1]=toW(cw,ch),snow=S.wx.snow||S.wx.t<=-4,al=clamp((z-1.4)*2.5,0,1);cx.globalAlpha=al;
   for(let gx=Math.max(0,Math.floor(x0/C));gx<=Math.min(MW/C-1,Math.ceil(x1/C));gx++)for(let gy=Math.max(0,Math.floor(y0/C));gy<=Math.min(MH/C-1,Math.ceil(y1/C));gy++){const wx=gx*C,wy=gy*C,mx=wx+C/2,my=wy+C/2;
@@ -838,7 +969,13 @@ function drawDetailRoads(now){const z=cam.z,SP=EDGES.map(e=>e.pts.map(q=>P(q[0],
   NODES.forEach((N,ni)=>{if(N.x<0||N.x>MW||(N.k&&N.k.startsWith('as')))return;const[a,b]=P(N.x,N.y);const wm=Math.max(...ADJ[ni].map(e=>ROADW[e.ty]))*z;
     if(N.v||RB.has(N.k)){const R1=wm*1.25;cx.fillStyle='#efefea';cx.beginPath();cx.arc(a,b,R1+wm*.5,0,7);cx.fill();cx.fillStyle='#505458';cx.beginPath();cx.arc(a,b,R1+wm*.42,0,7);cx.fill();cx.fillStyle='#efefea';cx.beginPath();cx.arc(a,b,R1-wm*.35,0,7);cx.fill();cx.fillStyle='#7f9a58';cx.beginPath();cx.arc(a,b,R1-wm*.42,0,7);cx.fill();cx.fillStyle='#5d7f3f';cx.beginPath();cx.arc(a,b,(R1-wm*.42)*.45,0,7);cx.fill()}
     else if(NDEG[ni]>=3){cx.fillStyle='#505458';cx.beginPath();cx.arc(a,b,wm*.62,0,7);cx.fill();cx.strokeStyle='rgba(240,240,235,.85)';cx.lineWidth=Math.max(.6,wm*.05);cx.setLineDash([wm*.15,wm*.15]);cx.beginPath();cx.arc(a,b,wm*.62,0,7);cx.stroke();cx.setLineDash([])}})}
-function draw(now){const fr=speed&&!S.dayEnd?acc/4:0;if(polDirty)rebuildPol();
+function draw(now){const fr=speed&&!S.dayEnd?acc/4:0;if(polDirty){rebuildPol();SV++}
+  const rest=[cam.z,cw,ch,dpr,mode,SV,S.date,S.road.n,S.road.ev.length,Math.floor(S.t/(mode==='v'?1:10)),sel&&sel.k==='ev'?sel.id:0,has('tel')].join('|'),key=cam.x+'|'+cam.y+'|'+rest;
+  let ox=0,oy=0;if(key!==SK){if(rest===SR&&now-STt<120&&SK){ox=(SC[0]-cam.x)*cam.z*dpr;oy=(SC[1]-cam.y)*cam.z*dpr;DIRTY=true}else{SK=key;SR=rest;SC=[cam.x,cam.y];STt=now;cx=stx;drawStatic(now);cx=mcx}}
+  cx.setTransform(1,0,0,1,0,0);if(ox||oy){cx.fillStyle='#3a4a55';cx.fillRect(0,0,cv.width,cv.height)}cx.drawImage(stc,ox,oy);cx.setTransform(dpr,0,0,dpr,0,0);
+  const z=cam.z,path=pts=>{cx.beginPath();pts.forEach(([x,y],i)=>{const[a,b]=P(x,y);i?cx.lineTo(a,b):cx.moveTo(a,b)})};
+  drawDyn(now,fr,z,path)}
+function drawStatic(now){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.lineDashOffset=0;cx.setLineDash([]);cx.fillStyle='#3a4a55';cx.fillRect(0,0,cw,ch);
   const[o0,o1]=P(0,0),z=cam.z;cx.imageSmoothingEnabled=true;cx.drawImage(ter,o0,o1,MW*z,MH*z);
   drawFields();const pa=z<1.1?1:Math.max(.12,1-(z-1.1)*1.6);if(mode!=='g'){cx.globalAlpha=pa;cx.imageSmoothingEnabled=false;cx.drawImage(pol,o0,o1,MW*z,MH*z);cx.imageSmoothingEnabled=true}cx.globalAlpha=Math.max(.3,pa);cx.drawImage(bord,o0,o1,MW*z,MH*z);cx.globalAlpha=1;
@@ -874,11 +1011,14 @@ function draw(now){const fr=speed&&!S.dayEnd?acc/4:0;if(polDirty)rebuildPol();
     cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.moveTo(a+2,b-r+2);cx.lineTo(a+r+2,b+r*.8+2);cx.lineTo(a-r+2,b+r*.8+2);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(a,b-r);cx.lineTo(a+r,b+r*.8);cx.lineTo(a-r,b+r*.8);cx.closePath();cx.fill();cx.strokeStyle=col;cx.lineWidth=2.5;cx.stroke();
     cx.fillStyle=col;cx.font='700 10px Archivo';cx.textAlign='center';cx.fillText(x.k==='bau'?'B':x.k==='acc'?'!':x.k==='jam'?'S':x.k==='heavy'?'T':'×',a,b+r*.55);
     if(mode==='v'||(sel&&sel.k==='ev'&&sel.id===x.id)){cx.font='600 12px Archivo';cx.lineWidth=3;cx.strokeStyle='rgba(20,18,15,.85)';cx.strokeText(EVK[x.k][0],a,b+r+13);cx.fillStyle='#fff';cx.fillText(EVK[x.k][0],a,b+r+13)}}
+}
+function drawDyn(now,fr,z,path){
   const s=clamp(z*.9,.7,1.6),dark=night(S.t);
   TOWNS.forEach((t,i)=>{const[a,b]=P(t.x,t.y),r=clamp((2+t.p/10)*z,3,8);if(z<1.15){cx.fillStyle='#3b342b';cx.beginPath();cx.arc(a,b,r+1.5,0,7);cx.fill();cx.fillStyle=dark>.2?'#ffd37a':'#f4efe2';cx.beginPath();cx.arc(a,b,r,0,7);cx.fill()}
     if(sel&&sel.k==='r'&&sel.id===i){cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(a,b,r+6,0,7);cx.stroke()}
     cx.font=`${t.p>20?'700 15px':'600 13px'} Archivo,sans-serif`;cx.textAlign='center';cx.lineWidth=3.5;cx.strokeStyle='rgba(20,18,15,.85)';cx.strokeText(t.n,a,b+r+15);cx.fillStyle='#fff';cx.fillText(t.n,a,b+r+15)});
-  for(let c=1;c<3;c++){const t=TOWNS[CO[c].town],[a,b]=P(t.x+26,t.y-16);plantIcon(a,b,CO[c].c,s,1)}
+  for(let c=1;c<NC;c++){const C=S.cos[c];if(C.st==='gone')continue;for(const q of C.pl){const t=TOWNS[q],[a,b]=P(t.x+26,t.y-16);plantIcon(a,b,C.st==='ins'?'#777':CO[c].c,s,1);if(sel&&sel.k==='c'&&sel.id===c){cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(a-20*s,b-15*s,40*s,30*s)}
+    if(C.st==='ins'){cx.font='700 12px Archivo';cx.textAlign='center';cx.lineWidth=3;cx.strokeStyle='rgba(20,18,15,.9)';const tx=`INSOLVENT · ${3-(S.date-C.d)} T.`;cx.strokeText(tx,a,b-17*s);cx.fillStyle='#ff6b5e';cx.fillText(tx,a,b-17*s)}}}
   for(const sr of S.src){const[a,b]=P(sr.x,sr.y),col=sr.own<0?'#e9e4d6':CO[sr.own].c;
     if(sr.own===0)for(const p of S.plants)if(p.build>=1){const[c,d]=P(p.x,p.y);cx.strokeStyle='rgba(232,116,42,.75)';cx.lineWidth=2.5;cx.setLineDash([7,6]);cx.lineDashOffset=-(now/60)%13;cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,d);cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0}
     cx.save();cx.translate(a,b);cx.scale(s,s);cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.arc(2,3,15,0,7);cx.fill();cx.fillStyle=col;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.strokeStyle='#1b1b1b';cx.lineWidth=1.5;cx.stroke();
@@ -912,13 +1052,15 @@ function draw(now){const fr=speed&&!S.dayEnd?acc/4:0;if(polDirty)rebuildPol();
     cx.fillStyle='#fff';cx.font='700 13px Archivo';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(o.st==='new'?'!':String(o.loads.filter(l=>l.st==='open'||l.st==='sent').length),px,yy+1);cx.textBaseline='alphabetic'}
   if(dark>0){cx.fillStyle=`rgba(10,18,45,${dark})`;cx.fillRect(0,0,cw,ch)}}
 // Takt
-let acc=0,n=0,last=performance.now(),uiT=0;const RATE=[0,1,2,4,8,16];let HIT=[],EVH=[];
+let acc=0,n=0,last=performance.now(),uiT=0,lastDraw=0,lastCk='';const RATE=[0,1,2,4,8,16];let HIT=[],EVH=[];
 function loop(now){const dt=Math.min(250,now-last);last=now;
   if(speed&&!S.dayEnd&&!S.ev){acc+=dt/500*RATE[speed]*4;let k=0;while(acc>=4&&k<40){acc-=4;k++;step();if(S.dayEnd||S.ev)break}if(k&&++n%60===0)save()}
-  if(now-uiT>200){uiT=now;ui()}draw(now);requestAnimationFrame(loop)}
-function tutorial(){$('#dlg').innerHTML=`<div class="pic">${PIC}</div><div class="in"><h2>Lagebesprechung</h2><p>Montag, 7. Dezember 2026. Du übernimmst die <b>Waldauer Transportbeton</b>. MixTec Nord (blau) und Betonwerke Süd (grün) beherrschen den Rest des Landkreises.</p>
+  if(now-uiT>200){uiT=now;ui();DIRTY=true}
+  const ck=cam.x+'|'+cam.y+'|'+cam.z,run=speed&&!S.dayEnd&&!S.ev,iv=ck!==lastCk?0:run?33:(S.orders.some(o=>o.st==='new')?66:250);
+  if(DIRTY&&now-lastDraw>=iv||ck!==lastCk||run&&now-lastDraw>=33){lastDraw=now;lastCk=ck;DIRTY=run;draw(now)}requestAnimationFrame(loop)}
+function tutorial(){$('#dlg').innerHTML=`<div class="pic">${PIC}</div><div class="in"><h2>Lagebesprechung</h2><p>Montag, 7. Dezember 2026. Du übernimmst die <b>Waldauer Transportbeton</b>. Vier Konkurrenten teilen sich den Rest des Großkreises: MixTec Nord (blau), Betonwerke Süd (grün), Nordbeton Burgdorf (lila) und Südmix Beton (rosa). Wer alle Regionen verliert, geht pleite, und du kannst die Firma aufkaufen.</p>
   <p><b>1.</b> Wähle links unter <b>Strategie</b> dein erstes Ziel.<br><b>2.</b> Starte unter <b>Entwicklung</b> zwei Technologien.<br><b>3.</b> Nimm Anfragen an (unten rechts). Die Fahrmischer fahren von selbst.<br><b>4.</b> Tippe Regionen an, um Werbung zu machen oder Werke zu bauen.</p>
-  <p class="mut">Ziel: Marktführer in 10 von 13 Regionen.</p><button class="pri opt" data-a="tut">Lage verstanden, los geht's</button></div>`;$('#modal').classList.add('show')}
+  <p class="mut">Ziel: Marktführer in ${Math.ceil(NT*.75)} von ${NT} Regionen.</p><button class="pri opt" data-a="tut">Lage verstanden, los geht's</button></div>`;$('#modal').classList.add('show')}
 // ---
 {let kb='',ft=[];const sq=[98,101,116,111,110,107,111,112,102].map(c=>String.fromCharCode(c)).join('');
  const open=()=>{speed0=speed||speed0;speed=0;$('#dlg').innerHTML=`<div class="in"><h2>Werkleiter-Modus</h2><p class="mut">Pssst. Das hier hat niemand gesehen.</p>
