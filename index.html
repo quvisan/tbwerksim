@@ -151,7 +151,7 @@ const fbm=(x,y)=>vn(x,y)*.6+vn(x*2.1+7,y*2.1)*.3+vn(x*4.3,y*4.3+3)*.1;
 const MW=2000,MH=1300,KM=.045,OX=400,OY=250;
 const TOWNS=[['Waldstadt',560,400,38],['Eichenau',300,250,12],['Bergheim',520,160,15],['Lindenfeld',840,220,18],['Rosental',780,630,22],['Steinbach',1000,420,14],['Mühlbach',250,520,10],['Kirchheim',450,660,9],['Neufeld',1070,150,11],['Oberried',120,330,7],['Hafenstedt',1060,670,25],['Birkenhain',380,410,8],['Sonnenhang',830,420,13]].map(([n,x,y,p])=>({n,x:x+OX,y:y+OY,p})).concat([['Hochstetten',700,120,16],['Nordheim',1320,110,12],['Burgdorf',1760,200,20],['Ostend',1800,560,15],['Marienthal',1700,800,24],['Schwarzach',1860,1080,9],['Südstadt',1180,1170,28],['Wiesental',1560,1170,11],['Talbach',620,1160,14],['Felsberg',330,1080,8],['Westerholt',200,940,12],['Altheim',160,520,17]].map(([n,x,y,p])=>({n,x,y,p})));
 const NT=TOWNS.length;
-const CO=[{n:'Waldauer Transportbeton',s:'Wir',c:'#e8742a',town:0},{n:'MixTec Nord',s:'MixTec',c:'#3f7fd0',town:3},{n:'Betonwerke Süd',s:'BW Süd',c:'#3fa463',town:4},{n:'Nordbeton Burgdorf',s:'Nordbeton',c:'#8a5cc2',town:15},{n:'Südmix Beton',s:'Südmix',c:'#c94f7c',town:19}];
+const CO=[{n:'Waldauer Transportbeton',s:'Wir',c:'#e8742a',town:0},{n:'MixTec Nord',s:'MixTec',c:'#3f7fd0',town:3},{n:'Betonwerke Süd',s:'BW Süd',c:'#3fa463',town:4},{n:'Nordbeton Burgdorf',s:'Nordbeton',c:'#8a5cc2',town:15},{n:'Südmix Beton',s:'Südmix',c:'#c94f7c',town:19},{n:'Westbeton Altheim',s:'Westbeton',c:'#23a6a0',town:24},{n:'Hochstetter Transportbeton',s:'Hochstetter',c:'#c9a227',town:13},{n:'Talbeton Talbach',s:'Talbeton',c:'#8b6b3d',town:21},{n:'Ostbeton Marienthal',s:'Ostbeton',c:'#4757b8',town:17}];
 const NC=CO.length,AIs=()=>CO.map((_,i)=>i).filter(i=>i&&S.cos[i].st==='act');
 const coAlive=c=>c===0||S.cos[c].st!=='gone';
 const RIVER=[[1112,-10],[1090,240],[1072,400],[1105,570],[1050,720],[1102,860],[1040,1060],[1000,1310]];
@@ -339,7 +339,7 @@ const LV=['Neuling','Routiniert','Erfahren','Profi'];
 const SURN=['Meier','Lange','Yilmaz','Böhm','Krause','Wolf','Seidel','Nowak','Hahn','Ernst','Kühn','Demir','Becker','Schulte','Kowalski','Brandt','Vogel','Arslan','Fuchs','Lorenz'];
 const SRC0=[{id:'k1',ty:'agg',n:'Kieswerk Flussaue',x:1135,y:775,own:-1,price:260000,cap:900},{id:'k2',ty:'agg',n:'Sandgrube Mühlbach',x:605,y:845,own:-1,price:190000,cap:600},{id:'k3',ty:'agg',n:'Kieswerk Neufeld',x:1405,y:342,own:1,price:260000,cap:900},
  {id:'z1',ty:'cem',n:'Zementwerk Bergheim',x:845,y:342,own:-1,price:1200000,cap:400},{id:'z2',ty:'cem',n:'Zementwerk Steinbach',x:1490,y:735,own:2,price:1200000,cap:400},
- {id:'k4',ty:'agg',n:'Kieswerk Altheim',x:250,y:430,own:-1,price:240000,cap:800},{id:'k5',ty:'agg',n:'Kiesgrube Südstadt',x:1300,y:1250,own:4,price:260000,cap:900},{id:'z3',ty:'cem',n:'Zementwerk Burgdorf',x:1880,y:140,own:3,price:1300000,cap:450}];
+ {id:'k4',ty:'agg',n:'Kieswerk Altheim',x:250,y:430,own:5,price:240000,cap:800},{id:'k5',ty:'agg',n:'Kiesgrube Südstadt',x:1300,y:1250,own:4,price:260000,cap:900},{id:'z3',ty:'cem',n:'Zementwerk Burgdorf',x:1880,y:140,own:3,price:1300000,cap:450}];
 const nearT=(x,y)=>{let b=0,bd=1e9;TOWNS.forEach((t,i)=>{const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;b=i}});return b};
 SRC0.forEach(s=>s.town=nearT(s.x,s.y));
 const SRCI={agg:{cost:6,sell:11.5,fix:900,scap:6000,n:'Kies und Sand'},cem:{cost:68,sell:118,fix:4500,scap:2500,n:'Zement'}};
@@ -397,8 +397,8 @@ const evEnd=x=>{const d=Math.floor(x.until/1440)-S.date;return d>0?`bis ${DOW[da
 const KEY='tbwerk-strat-v4';
 function mkTruck(pid,rent,vt='fm8',dr=null){const id=S.tid++;return{id,pid,vt,dr,name:(rent?'Sub ':VT[vt].s+' ')+String(id).padStart(2,'0'),st:'idle',tl:0,tt:0,load:null,q:0,path:null,rent:!!rent}}
 function mkPlant(town,built){const t=TOWNS[town];return{id:S.pid++,town,x:t.x+26,y:t.y-16,lines:1,eff:built?.8:.55,cem:50,cemCap:90,agg:350,aggCap:700,adm:700,admCap:1500,silos:0,build:built?1:0,down:0}}
-function initShares(){return TOWNS.map(t=>{const w=CO.map((c,i)=>{const o=TOWNS[c.town];return(i?1.05:1)/(1+(Math.hypot(t.x-o.x,t.y-o.y)/170)**2)});const s=w.reduce((a,b)=>a+b,0);return w.map(v=>v/s)})}
-function fresh(){S={date:0,t:360,cash:150000,inf:20,moral:70,sat:60,pc:138,tid:1,pid:1,oid:1,plants:[],trucks:[],orders:[],inb:[],log:[],share:initShares(),disc:Array(NT).fill(0),del:Array(NT).fill(0),st:null,wx:weather(),focus:null,done:{},res:[null,null],autoBuy:true,autoAcc:false,recv:[],dp:1.62,haul:{},drivers:[],did:1,pend:[],cand:[],loan:0,weak:CO.map(()=>0),cos:CO.map(c=>({st:'act',pl:[c.town],z:0,d:0})),rel:CO.map(()=>40),coop:CO.map(()=>false),con:[],cid:1,src:SRC0.map(s=>({...s,stock:0,lvl:1,sell:true})),mods:{},ev:null,tut:0,won:false,over:false,dayEnd:false,vet:false};
+function initShares(){return TOWNS.map(t=>{const w=CO.map((c,i)=>{const o=TOWNS[c.town];return(i?1.1:1)/(1+(Math.hypot(t.x-o.x,t.y-o.y)/(i?170:120))**2)});const s=w.reduce((a,b)=>a+b,0);return w.map(v=>v/s)})}
+function fresh(){S={date:0,t:360,cash:150000,inf:20,moral:70,sat:60,pc:138,tid:1,pid:1,oid:1,plants:[],trucks:[],orders:[],inb:[],log:[],share:initShares(),disc:Array(NT).fill(0),del:Array(NT).fill(0),st:null,wx:weather(),focus:null,done:{},res:[null,null],autoBuy:true,autoAcc:false,recv:[],dp:1.62,haul:{},drivers:[],did:1,pend:[],cand:[],loan:0,weak:CO.map(()=>0),cos:CO.map(c=>({st:'act',pl:[c.town],z:0,d:0,d0:0})),rel:CO.map(()=>40),coop:CO.map(()=>false),con:[],cid:1,src:SRC0.map(s=>({...s,stock:0,lvl:1,sell:true})),mods:{},ev:null,tut:0,won:false,over:false,dayEnd:false,vet:false};
   S.road={ev:[],n:1};S.netv=6;S.mapv=2;S.plants.push(mkPlant(0,true));for(let i=0;i<4;i++){const d=mkDriver({xp:ri(20,110),sh:i%2?'S':'F'});S.drivers.push(d);S.trucks.push(mkTruck(1,false,'fm8',d.id))}newCands();resetSt();{const e=pick(EDGES);S.road.ev.push({id:S.road.n++,e:e.i,k:'bau',f:.6,from:0,until:3*1440+1080})}return S}
 function resetSt(){S.st={rev:0,mat:0,fuel:0,toll:0,pen:0,sale:0,prod:0,part:0,tsale:0,top:0,m3:0,done:0,shares:S.share.map(s=>s[0])};S.del=Array(NT).fill(0)}
 function weather(){const t=ri(-7,8);if(t<=0&&Math.random()<.4)return{t,n:'Schneefall',snow:true};return{t,n:t<-2?'Frost':t<3?'Winterbetrieb':pick(['Bewölkt','Sonnig','Nieselregen'])}}
@@ -416,6 +416,9 @@ S.mapv=2;
 if(S.jitv!==1&&S.plants&&S.plants.length){for(const p of S.plants){const t=TOWNS[p.town];p.x+=t.jx;p.y+=t.jy}for(const o of S.orders){const t=TOWNS[o.town];o.sx+=t.jx;o.sy+=t.jy}for(const tr of S.trucks)if(tr.st!=='go'&&tr.st!=='back'&&tr.st!=='move')tr.path=null}
 S.jitv=1;
 if(!S.rel){S.rel=CO.map(()=>40);S.coop=CO.map(()=>false);S.con=[];S.cid=1}
+if(S.cos&&S.cos.length<NC){const ns=initShares(),old=S.cos.length;S.share=S.share.map((s,r)=>{const n=ns[r],add=n.slice(old).reduce((a,b)=>a+b,0);return s.map(v=>v*(1-add)).concat(n.slice(old))});
+  while(S.weak.length<NC)S.weak.push(0);while(S.rel.length<NC)S.rel.push(40);while(S.coop.length<NC)S.coop.push(false);for(let c=old;c<NC;c++)S.cos.push({st:'act',pl:[CO[c].town],z:0,d:S.date,d0:S.date});
+  S.log.unshift({t:S.t,m:'Neue Konkurrenz: Westbeton, Hochstetter, Talbeton und Ostbeton sind in den Markt eingestiegen.',c:'warn',ts:Date.now()})}
 if(!S.cos){const ns=initShares();S.share=S.share.map((s,r)=>{const n=ns[r],add=n.slice(s.length).reduce((a,b)=>a+b,0);return s.map(v=>v*(1-add)).concat(n.slice(s.length))});while(S.weak.length<NC)S.weak.push(0);S.cos=CO.map(c=>({st:'act',pl:[c.town],z:0,d:0}))}
 if(!S.road||S.netv!==6){S.road={ev:[],n:1};S.netv=6;for(const t of S.trucks)if(t.path&&t.st!=='go'&&t.st!=='back')t.path=null}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -647,7 +650,7 @@ function coBuy(b,c){const C=S.cos[c];for(const s of S.share){s[b]+=s[c];s[c]=0}f
   log(b===0?`Übernahme: ${CO[c].n} gehört jetzt dir. Werke, Fahrzeuge, Kunden und Rohstoffwerke übernommen.`:`${CO[b].n} übernimmt die insolvente ${CO[c].n}.`,b===0?'ok':'warn')}
 function coExit(c){const C=S.cos[c];for(const s of S.share){const v=s[c];s[c]=0;const rest=s.reduce((a,b)=>a+b,0)||1;for(let k=0;k<NC;k++)s[k]+=v*s[k]/rest}for(const s of S.src)if(s.own===c)s.own=-1;C.st='gone';C.by=-1;polDirty=true;log(`${CO[c].n} ist vom Markt verschwunden. Ihre Kunden verteilen sich neu.`,'warn')}
 function coDay(){for(let c=1;c<NC;c++){const C=S.cos[c];
-    if(C.st==='act'){const n=TOWNS.filter((_,r)=>leader(r)===c).length;C.z=n?0:C.z+1;if(C.z>=2&&S.date>=1){C.st='ins';C.d=S.date;log(`${CO[c].n} hat alle Regionen verloren und ist insolvent! Übernahme bis ${DOW[dateOf(S.date+3).getDay()]} möglich.`,'bad');S.pendEv={id:'insol',d:{c}}}}
+    if(C.st==='act'){const n=TOWNS.filter((_,r)=>leader(r)===c).length;C.z=n?0:C.z+1;if(C.z>=2&&S.date-(C.d0||0)>=4){C.st='ins';C.d=S.date;log(`${CO[c].n} hat alle Regionen verloren und ist insolvent! Übernahme bis ${DOW[dateOf(S.date+3).getDay()]} möglich.`,'bad');S.pendEv={id:'insol',d:{c}}}}
     else if(C.st==='ins'){if(S.date-C.d>=3){coExit(c);continue}const bs=AIs().filter(b=>b!==c);for(const b of bs.sort(()=>Math.random()-.5))if(Math.random()<.3){coBuy(b,c);break}}}
   if(AIs().length===0&&!S.monopoly){S.monopoly=true;log('Alle Konkurrenten sind vom Markt verschwunden. Du bist allein im Großkreis!','ok')}}
 function endDay(force){
@@ -1058,7 +1061,7 @@ function loop(now){const dt=Math.min(250,now-last);last=now;
   if(now-uiT>200){uiT=now;ui();DIRTY=true}
   const ck=cam.x+'|'+cam.y+'|'+cam.z,run=speed&&!S.dayEnd&&!S.ev,iv=ck!==lastCk?0:run?33:(S.orders.some(o=>o.st==='new')?66:250);
   if(DIRTY&&now-lastDraw>=iv||ck!==lastCk||run&&now-lastDraw>=33){lastDraw=now;lastCk=ck;DIRTY=run;draw(now)}requestAnimationFrame(loop)}
-function tutorial(){$('#dlg').innerHTML=`<div class="pic">${PIC}</div><div class="in"><h2>Lagebesprechung</h2><p>Montag, 7. Dezember 2026. Du übernimmst die <b>Waldauer Transportbeton</b>. Vier Konkurrenten teilen sich den Rest des Großkreises: MixTec Nord (blau), Betonwerke Süd (grün), Nordbeton Burgdorf (lila) und Südmix Beton (rosa). Wer alle Regionen verliert, geht pleite, und du kannst die Firma aufkaufen.</p>
+function tutorial(){$('#dlg').innerHTML=`<div class="pic">${PIC}</div><div class="in"><h2>Lagebesprechung</h2><p>Montag, 7. Dezember 2026. Du übernimmst die <b>Waldauer Transportbeton</b>. Acht Konkurrenten teilen sich den Großkreis: MixTec Nord (blau), Betonwerke Süd (grün), Nordbeton Burgdorf (lila), Südmix Beton (rosa), Westbeton Altheim (türkis), Hochstetter Transportbeton (ocker), Talbeton Talbach (braun) und Ostbeton Marienthal (indigo). Wer alle Regionen verliert, geht pleite, und du kannst die Firma aufkaufen.</p>
   <p><b>1.</b> Wähle links unter <b>Strategie</b> dein erstes Ziel.<br><b>2.</b> Starte unter <b>Entwicklung</b> zwei Technologien.<br><b>3.</b> Nimm Anfragen an (unten rechts). Die Fahrmischer fahren von selbst.<br><b>4.</b> Tippe Regionen an, um Werbung zu machen oder Werke zu bauen.</p>
   <p class="mut">Ziel: Marktführer in ${Math.ceil(NT*.75)} von ${NT} Regionen.</p><button class="pri opt" data-a="tut">Lage verstanden, los geht's</button></div>`;$('#modal').classList.add('show')}
 // ---

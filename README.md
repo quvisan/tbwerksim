@@ -1,6 +1,6 @@
 # tbwerksim
 
-Transportbeton-Strategiespiel im Browser: Du führst ein Transportbetonwerk im erfundenen Großkreis Waldau und kämpfst mit vier KI-Konkurrenten um Marktanteile.
+Transportbeton-Strategiespiel im Browser: Du führst ein Transportbetonwerk im erfundenen Großkreis Waldau und kämpfst mit acht KI-Konkurrenten um Marktanteile. Du startest klein mit zwei Regionen.
 
 ## Spielen
 
